@@ -1,0 +1,6 @@
+4 zero two 3.5
+zero,two,3.5,
+dup 457
+missing 5
+late 3 zero Collection True
+nothing True 3

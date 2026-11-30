@@ -904,7 +904,14 @@ HRESULT WINAPI __vbaHresultCheckObj(const HRESULT result,
             }
             support->Release();
         }
-        static_cast<void>(vbrun::raise_hresult(result));
+        // An error the object raised itself (Err.Raise answers the error
+        // it set, with its details) is signalled as it is.
+        const int error = vbrun::error_of_hresult(result);
+        if (error != 0 && error != 440 && error == vbrun::last_error()) {
+            vbrun::signal_error();
+        } else {
+            static_cast<void>(vbrun::raise_hresult(result));
+        }
     }
     return result;
 }
@@ -2834,7 +2841,7 @@ static bool error_text(const VARIANT* const number, BSTR* const text) {
             static_cast<void>(vbrun::raise(6));
             return false;
         }
-        static_cast<void>(vbrun::raise(current));
+        vbrun::set_error(current);
         vbrun::error_detail() = saved;
         code =
             value > 0

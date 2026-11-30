@@ -1,0 +1,7 @@
+Type=Exe
+Module=Program; Program.bas
+Startup="Sub Main"
+ExeName32="Arrays.exe"
+Name="Arrays"
+CompilationType=0
+OptimizationType=0

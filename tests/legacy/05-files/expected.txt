@@ -1,0 +1,13 @@
+first line
+[a   b  c]
+42|quoted, text|2.5
+rest [#TRUE#]
+appended eof True
+len 62
+lof 15 seek 16
+got 258
+2 1 0 0
+rec 2 [item2   ] 2.5 count 3
+dir renamed.dat .
+files 3
+gone True

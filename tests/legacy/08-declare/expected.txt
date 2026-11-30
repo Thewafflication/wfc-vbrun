@@ -1,0 +1,6 @@
+12 750
+env 6 [legacy]
+11 12 40 50
+copied 12345
+453 Can't find DLL entry point NoSuchFunction in kernel32
+53 File not found: wfc-no-such-library

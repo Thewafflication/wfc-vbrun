@@ -1,0 +1,7 @@
+Type=Exe
+Module=Program; Program.bas
+Startup="Sub Main"
+ExeName32="Errors.exe"
+Name="Errors"
+CompilationType=0
+OptimizationType=0

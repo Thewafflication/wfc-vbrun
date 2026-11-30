@@ -1621,8 +1621,10 @@ extern "C" {
 
 // Open name For mode [Access] [Lock] As #number [Len = length]. The mode
 // flags: the mode in the low byte, the access in 0xF00, the lock in 0xF000.
-void __cdecl __vbaFileOpen(const DWORD flags, const int record_length,
-                           const int number, const BSTR name) {
+// The file number is an Integer: a compiled program loads it into a 16-bit
+// register and pushes the whole register, so the high half is not defined.
+void WINAPI __vbaFileOpen(const DWORD flags, const int record_length,
+                          const SHORT number, const BSTR name) {
     const int mode = static_cast<int>(flags & 0xFFU);
     const DWORD access_bits = flags & 0xF00U;
     const DWORD lock_bits = flags & 0xF000U;
@@ -2148,8 +2150,9 @@ VARIANT* WINAPI rtcInputCharCountVar(VARIANT* const result, const LONG count,
     return result;
 }
 
-// Name old As new: a rename.
-void WINAPI __vbaNameFile(const BSTR old_name, const BSTR new_name) {
+// Name old As new: a rename. A compiled program passes the new name first
+// (the right operand is pushed first).
+void WINAPI __vbaNameFile(const BSTR new_name, const BSTR old_name) {
     const wchar_t* const from = old_name == nullptr ? L"" : old_name;
     const wchar_t* const to = new_name == nullptr ? L"" : new_name;
     if (to[0] == 0) {

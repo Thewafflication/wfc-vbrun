@@ -1,0 +1,12 @@
+5 / error 11: Division by zero
+retry 25
+123
+1001 Raiser custom failure
+after 13
+line 20 error 11
+<1><2><3><4>
+ABC-F
+do 56
+until 15
+wend -2
+<1><2><3><4>10;6;2; neg b 2

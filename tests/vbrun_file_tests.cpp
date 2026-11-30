@@ -16,8 +16,8 @@
 #include "../src/vbrun_helpers.hpp"
 
 extern "C" {
-void __cdecl __vbaFileOpen(DWORD flags, int record_length, int number,
-                           BSTR name);
+void WINAPI __vbaFileOpen(DWORD flags, int record_length, SHORT number,
+                          BSTR name);
 void WINAPI __vbaFileClose(SHORT number);
 void __cdecl __vbaFileCloseAll();
 SHORT WINAPI rtcFreeFile(const VARIANT* range);
@@ -52,7 +52,7 @@ BSTR text(const wchar_t* const value) {
 void open(const DWORD mode, const int number, const wchar_t* const name,
           const int length = -1) {
     BSTR path = text(name);
-    __vbaFileOpen(mode, length, number, path);
+    __vbaFileOpen(mode, length, static_cast<SHORT>(number), path);
     SysFreeString(path);
 }
 

@@ -1,0 +1,68 @@
+% Test-case specification TC-0046 (CTest test TC-0046-legacy).
+\documentclass[letterpaper]{article}
+
+\usepackage[letterpaper,margin=1in]{geometry}
+\emergencystretch=3em
+
+% Compile from the repository root so this path resolves to
+% the pinned WSP submodule.
+\input{wsp/testing/test-case-library.tex}
+
+\begin{document}
+
+\def\TCID{TC-0046}
+\def\TCTitle{%
+  Legacy x86 corpus: programs compiled by Visual Basic 6 run on the library}
+\def\TCPurpose{%
+  Verify that programs compiled to native code by Visual Basic 6 resolve
+  their runtime imports from \texttt{msvbvm60.\allowbreak{}dll} and, run with
+  it, write exactly what they write with the original MSVBVM60.DLL.}
+\def\TCPriority{\TCPriorityCritical}
+
+\def\TCRequirementRef{%
+  REQ-0001, REQ-0002, REQ-0003, REQ-0004, REQ-0005, REQ-0006}
+\def\TCDesignRef{%
+  Not applicable.}
+\def\TCFeatureRef{%
+  \texttt{tests/\allowbreak{}legacy},
+  \texttt{tests/\allowbreak{}Test-LegacyCorpus.\allowbreak{}ps1},
+  \texttt{scripts/\allowbreak{}New-LegacyCorpus.\allowbreak{}ps1}}
+\def\TCTestTechnique{%
+  Back-to-back testing against the original runtime (the expected output was
+  recorded with it).}
+
+\def\TCPreconditions{%
+  The x86 library is built and the test is registered with CTest (x86 MSVC
+  builds with PowerShell 7 only).}
+\def\TCEnvironment{%
+  Windows x86 (or x86 on x64 or ARM64); CI builds and runs it. The programs
+  load the runtime from their own folder.}
+\def\TCAssumptions{%
+  The programs start with Sub Main and use no forms, no classes of their own
+  and no App or Screen object (the object engine is not reproduced).}
+
+\def\TCInputData{%
+  Eight programs in \texttt{tests/\allowbreak{}legacy}: strings, numbers,
+  arrays and records, errors and control flow, files, dates, the Collection
+  and Declare'd procedures; each folder holds the project, the compiled
+  program and \texttt{expected.\allowbreak{}txt}. The environment variable
+  \texttt{WFC\_\allowbreak{}LEGACY\_\allowbreak{}NAME} is set to
+  \texttt{legacy}.}
+\def\TCInitialState{%
+  The work folder of each program is made empty by the test.}
+
+\def\TCProcedure{%
+  \begin{enumerate}
+    \item Copy each program and the \texttt{msvbvm60.\allowbreak{}dll} under
+      test into a folder of its own.
+    \item Run the program there (60 s at most).
+    \item Compare the \texttt{output.\allowbreak{}txt} it writes with
+      \texttt{expected.\allowbreak{}txt}, line by line.
+  \end{enumerate}}
+\def\TCExpectedResult{%
+  Every program ends with exit code 0 and its output equals the output of the
+  original runtime.}
+\def\TCPostConditions{%
+  The work folders remain in the build tree.}
+
+\TCTemplate

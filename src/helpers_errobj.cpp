@@ -5,8 +5,11 @@
 // The layout is that of the ErrObject interface of the Visual Basic type
 // library (read from MSVBVM60): the members after IDispatch are in the order
 // Number, Source, Description, HelpFile and HelpContext (each a getter then a
-// setter), Raise, Clear and LastDllError. They return their value directly
-// (not an HRESULT), as the Visual Basic compiler calls them.
+// setter), Raise, Clear and LastDllError. They are COM methods: each returns
+// an HRESULT and a getter writes its value through its last argument, as a
+// program compiled by Visual Basic 6 calls them (it checks the HRESULT with
+// __vbaHresultCheckObj). Raise answers the error it raises as a failure
+// HRESULT (0x800A0000 | number), which that check turns into the error.
 
 #include <cwchar>
 #include <string>
@@ -126,19 +129,85 @@ public:
     }
 
     // The members, in the order of the interface after IDispatch.
-    virtual LONG STDMETHODCALLTYPE get_Number() { return vbrun::last_error(); }
-    virtual void STDMETHODCALLTYPE put_Number(const LONG number) {
+    virtual HRESULT STDMETHODCALLTYPE get_Number(LONG* const value) {
+        return give(value, number());
+    }
+    virtual HRESULT STDMETHODCALLTYPE put_Number(const LONG value) {
+        set_number(value);
+        return S_OK;
+    }
+    virtual HRESULT STDMETHODCALLTYPE get_Source(BSTR* const value) {
+        return give(value,
+                    SysAllocString(vbrun::error_detail().source.c_str()));
+    }
+    virtual HRESULT STDMETHODCALLTYPE put_Source(const BSTR text) {
+        vbrun::error_detail().source = text == nullptr ? L"" : text;
+        return S_OK;
+    }
+    virtual HRESULT STDMETHODCALLTYPE get_Description(BSTR* const value) {
+        return give(value, description());
+    }
+    virtual HRESULT STDMETHODCALLTYPE put_Description(const BSTR text) {
+        vbrun::error_detail().description = text == nullptr ? L"" : text;
+        return S_OK;
+    }
+    virtual HRESULT STDMETHODCALLTYPE get_HelpFile(BSTR* const value) {
+        return give(value,
+                    SysAllocString(vbrun::error_detail().help_file.c_str()));
+    }
+    virtual HRESULT STDMETHODCALLTYPE put_HelpFile(const BSTR text) {
+        vbrun::error_detail().help_file = text == nullptr ? L"" : text;
+        return S_OK;
+    }
+    virtual HRESULT STDMETHODCALLTYPE get_HelpContext(LONG* const value) {
+        return give(value, vbrun::error_detail().help_context);
+    }
+    virtual HRESULT STDMETHODCALLTYPE put_HelpContext(const LONG context) {
+        vbrun::error_detail().help_context = context;
+        return S_OK;
+    }
+    // Raise(Number, [Source], [Description], [HelpFile], [HelpContext]): the
+    // error is raised with those details; a Number of zero is error 5. The
+    // answer is the error as an HRESULT.
+    virtual HRESULT STDMETHODCALLTYPE Raise(const LONG number,
+                                            const VARIANT* const source,
+                                            const VARIANT* const description,
+                                            const VARIANT* const help_file,
+                                            const VARIANT* const help_context) {
+        raise_error(number, source, description, help_file, help_context);
+        return static_cast<HRESULT>(
+            0x800A0000U |
+            (static_cast<unsigned>(vbrun::last_error()) & 0xFFFFU));
+    }
+    virtual HRESULT STDMETHODCALLTYPE Clear() {
+        vbrun::clear_error();
+        return S_OK;
+    }
+    virtual HRESULT STDMETHODCALLTYPE get_LastDllError(LONG* const value) {
+        return give(value, static_cast<LONG>(vbrun::last_dll_error()));
+    }
+
+private:
+    using ErrorDetail = vbrun::ErrorDetail;
+
+    template <typename T>
+    static HRESULT give(T* const out, const T value) {
+        if (out == nullptr) {
+            return E_POINTER;
+        }
+        *out = value;
+        return S_OK;
+    }
+
+    static LONG number() { return vbrun::last_error(); }
+
+    static void set_number(const LONG value) {
         const ErrorDetail kept = vbrun::error_detail();
-        static_cast<void>(vbrun::raise(static_cast<int>(number)));
+        vbrun::set_error(static_cast<int>(value));
         vbrun::error_detail() = kept;
     }
-    virtual BSTR STDMETHODCALLTYPE get_Source() {
-        return SysAllocString(vbrun::error_detail().source.c_str());
-    }
-    virtual void STDMETHODCALLTYPE put_Source(const BSTR text) {
-        vbrun::error_detail().source = text == nullptr ? L"" : text;
-    }
-    virtual BSTR STDMETHODCALLTYPE get_Description() {
+
+    static BSTR description() {
         const std::wstring& own = vbrun::error_detail().description;
         if (!own.empty()) {
             return SysAllocString(own.c_str());
@@ -147,33 +216,16 @@ public:
             vbrun::error_message(vbrun::last_error());
         return SysAllocString(message == nullptr ? L"" : message);
     }
-    virtual void STDMETHODCALLTYPE put_Description(const BSTR text) {
-        vbrun::error_detail().description = text == nullptr ? L"" : text;
-    }
-    virtual BSTR STDMETHODCALLTYPE get_HelpFile() {
-        return SysAllocString(vbrun::error_detail().help_file.c_str());
-    }
-    virtual void STDMETHODCALLTYPE put_HelpFile(const BSTR text) {
-        vbrun::error_detail().help_file = text == nullptr ? L"" : text;
-    }
-    virtual LONG STDMETHODCALLTYPE get_HelpContext() {
-        return vbrun::error_detail().help_context;
-    }
-    virtual void STDMETHODCALLTYPE put_HelpContext(const LONG context) {
-        vbrun::error_detail().help_context = context;
-    }
-    // Raise(Number, [Source], [Description], [HelpFile], [HelpContext]): the
-    // error is raised with those details; a Number of zero is error 5.
-    virtual void STDMETHODCALLTYPE Raise(const LONG number,
-                                         const VARIANT* const source,
-                                         const VARIANT* const description,
-                                         const VARIANT* const help_file,
-                                         const VARIANT* const help_context) {
+
+    static void raise_error(const LONG number, const VARIANT* const source,
+                            const VARIANT* const description,
+                            const VARIANT* const help_file,
+                            const VARIANT* const help_context) {
         if (number == 0) {
-            static_cast<void>(vbrun::raise(5));
+            vbrun::set_error(5);
             return;
         }
-        static_cast<void>(vbrun::raise(static_cast<int>(number)));
+        vbrun::set_error(static_cast<int>(number));
         vbrun::ErrorDetail& detail = vbrun::error_detail();
         if (present(source)) {
             detail.source = text_of(source);
@@ -188,13 +240,6 @@ public:
             detail.help_context = number_of(help_context);
         }
     }
-    virtual void STDMETHODCALLTYPE Clear() { vbrun::clear_error(); }
-    virtual LONG STDMETHODCALLTYPE get_LastDllError() {
-        return static_cast<LONG>(vbrun::last_dll_error());
-    }
-
-private:
-    using ErrorDetail = vbrun::ErrorDetail;
 
     static bool present(const VARIANT* const value) {
         return value != nullptr &&
@@ -244,7 +289,9 @@ private:
         if (!present(given[0])) {
             return DISP_E_PARAMNOTFOUND;
         }
-        Raise(number_of(given[0]), given[1], given[2], given[3], given[4]);
+        raise_error(number_of(given[0]), given[1], given[2], given[3],
+                    given[4]);
+        vbrun::signal_error();
         return S_OK;
     }
 
@@ -255,57 +302,47 @@ private:
         switch (id) {
             case kNumber:
                 result->vt = VT_I4;
-                result->lVal = get_Number();
-                return S_OK;
+                return get_Number(&result->lVal);
             case kSource:
                 result->vt = VT_BSTR;
-                result->bstrVal = get_Source();
-                return S_OK;
+                return get_Source(&result->bstrVal);
             case kDescription:
                 result->vt = VT_BSTR;
-                result->bstrVal = get_Description();
-                return S_OK;
+                return get_Description(&result->bstrVal);
             case kHelpFile:
                 result->vt = VT_BSTR;
-                result->bstrVal = get_HelpFile();
-                return S_OK;
+                return get_HelpFile(&result->bstrVal);
             case kHelpContext:
                 result->vt = VT_I4;
-                result->lVal = get_HelpContext();
-                return S_OK;
+                return get_HelpContext(&result->lVal);
             case kLastDllError:
                 result->vt = VT_I4;
-                result->lVal = get_LastDllError();
-                return S_OK;
+                return get_LastDllError(&result->lVal);
             default:
                 return DISP_E_MEMBERNOTFOUND;
         }
     }
 
-    void text_put(void (STDMETHODCALLTYPE ErrObject::*setter)(BSTR),
-                  const VARIANT& value) {
+    HRESULT text_put(HRESULT (STDMETHODCALLTYPE ErrObject::*setter)(BSTR),
+                     const VARIANT& value) {
         const BSTR text = SysAllocString(text_of(&value).c_str());
-        (this->*setter)(text);
+        const HRESULT result = (this->*setter)(text);
         SysFreeString(text);
+        return result;
     }
 
     HRESULT set_member(const DISPID id, const VARIANT& value) {
         switch (id) {
             case kNumber:
-                put_Number(number_of(&value));
-                return S_OK;
+                return put_Number(number_of(&value));
             case kSource:
-                text_put(&ErrObject::put_Source, value);
-                return S_OK;
+                return text_put(&ErrObject::put_Source, value);
             case kDescription:
-                text_put(&ErrObject::put_Description, value);
-                return S_OK;
+                return text_put(&ErrObject::put_Description, value);
             case kHelpFile:
-                text_put(&ErrObject::put_HelpFile, value);
-                return S_OK;
+                return text_put(&ErrObject::put_HelpFile, value);
             case kHelpContext:
-                put_HelpContext(number_of(&value));
-                return S_OK;
+                return put_HelpContext(number_of(&value));
             default:
                 return DISP_E_MEMBERNOTFOUND;
         }

@@ -20,8 +20,8 @@
 #include "../src/vbrun_helpers.hpp"
 
 extern "C" {
-void __cdecl __vbaFileOpen(DWORD flags, int record_length, int number,
-                           BSTR name);
+void WINAPI __vbaFileOpen(DWORD flags, int record_length, SHORT number,
+                          BSTR name);
 void WINAPI __vbaFileClose(SHORT number);
 void WINAPI __vbaPutOwner3(const void* layout, void* value, SHORT number);
 void WINAPI __vbaPutOwner4(const void* layout, void* value, LONG record,
@@ -127,7 +127,7 @@ std::string file_bytes(const wchar_t* const name) {
 void open(const wchar_t* const name, const DWORD mode, const int number,
           const int length = 0) {
     BSTR path = SysAllocString(name);
-    __vbaFileOpen(mode, length, number, path);
+    __vbaFileOpen(mode, length, static_cast<SHORT>(number), path);
     SysFreeString(path);
 }
 

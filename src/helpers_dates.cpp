@@ -94,19 +94,6 @@ bool date_of(const VARIANT* const value, DATE& date) {
     return true;
 }
 
-LONG long_of(const VARIANT* const value, const LONG fallback) {
-    if (value == nullptr || value->vt == VT_ERROR) {
-        return fallback;
-    }
-    VARIANT converted;
-    VariantInit(&converted);
-    if (FAILED(VariantChangeType(&converted, const_cast<VARIANT*>(value), 0,
-                                 VT_I4))) {
-        return fallback;
-    }
-    return converted.lVal;
-}
-
 bool split(const DATE date, SYSTEMTIME& time) {
     return VariantTimeToSystemTime(date, &time) != FALSE;
 }
@@ -255,10 +242,11 @@ VARIANT* WINAPI rtcDateAdd(VARIANT* const result, const BSTR interval,
 }
 
 // DateDiff(interval, date 1, date 2, first day of the week, first week).
+// The last two are Longs passed by value; a compiled program passes
+// vbSunday and vbFirstJan1 (1) when they are omitted.
 VARIANT* WINAPI rtcDateDiff(VARIANT* const result, const BSTR interval,
                             VARIANT* const first, VARIANT* const second,
-                            VARIANT* const first_day,
-                            VARIANT* const first_week_rule) {
+                            const LONG first_day, const LONG first_week_rule) {
     static_cast<void>(first_week_rule);
     const Interval kind = interval_of(interval);
     if (kind == Interval::unknown) {
@@ -279,7 +267,7 @@ VARIANT* WINAPI rtcDateDiff(VARIANT* const result, const BSTR interval,
         static_cast<void>(vbrun::raise(kInvalidArgument));
         return result;
     }
-    const LONG day_one = std::max<LONG>(long_of(first_day, 1), 1);
+    const LONG day_one = std::max<LONG>(first_day, 1);
     const double da = whole_day(a);
     const double db = whole_day(b);
     std::int64_t answer = 0;
@@ -331,9 +319,10 @@ VARIANT* WINAPI rtcDateDiff(VARIANT* const result, const BSTR interval,
 }
 
 // DatePart(interval, date, first day of the week, first week of the year).
+// The last two are Longs passed by value, as in DateDiff.
 VARIANT* WINAPI rtcDatePart(VARIANT* const result, const BSTR interval,
-                            VARIANT* const when, VARIANT* const first_day,
-                            VARIANT* const first_week_rule) {
+                            VARIANT* const when, const LONG first_day,
+                            const LONG first_week_rule) {
     const Interval kind = interval_of(interval);
     if (kind == Interval::unknown) {
         static_cast<void>(vbrun::raise(kInvalidArgument));
@@ -351,8 +340,8 @@ VARIANT* WINAPI rtcDatePart(VARIANT* const result, const BSTR interval,
         static_cast<void>(vbrun::raise(kInvalidArgument));
         return result;
     }
-    const LONG day_one = std::max<LONG>(long_of(first_day, 1), 1);
-    const LONG rule = std::max<LONG>(long_of(first_week_rule, 1), 1);
+    const LONG day_one = std::max<LONG>(first_day, 1);
+    const LONG rule = std::max<LONG>(first_week_rule, 1);
     const double day = whole_day(date);
     int part = 0;
     switch (kind) {

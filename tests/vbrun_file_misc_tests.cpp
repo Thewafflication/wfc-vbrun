@@ -19,8 +19,8 @@
 #include "../src/vbrun_helpers.hpp"
 
 extern "C" {
-void __cdecl __vbaFileOpen(DWORD flags, int record_length, int number,
-                           BSTR name);
+void WINAPI __vbaFileOpen(DWORD flags, int record_length, SHORT number,
+                          BSTR name);
 void WINAPI __vbaFileClose(SHORT number);
 void __cdecl __vbaPrintFile(const unsigned char* descriptor, int number, ...);
 void __cdecl __vbaWriteFile(const unsigned char* descriptor, int number, ...);
@@ -37,7 +37,7 @@ BSTR WINAPI rtcInputCount(LONG count, SHORT number);
 BSTR WINAPI rtcInputCharCount(LONG count, SHORT number);
 VARIANT* WINAPI rtcInputCountVar(VARIANT* result, LONG count, SHORT number);
 VARIANT* WINAPI rtcInputCharCountVar(VARIANT* result, LONG count, SHORT number);
-void WINAPI __vbaNameFile(BSTR old_name, BSTR new_name);
+void WINAPI __vbaNameFile(BSTR new_name, BSTR old_name);
 void WINAPI __vbaFileLock(DWORD flags, LONG to, LONG from, SHORT number);
 SHORT WINAPI rtcEndOfFile(SHORT number);
 LONG WINAPI rtcFileLocation(SHORT number);
@@ -73,7 +73,7 @@ void open(const DWORD mode, const int number, const char* const name,
           const int length = -1) {
     const std::wstring wide(name, name + std::strlen(name));
     BSTR path = SysAllocString(wide.c_str());
-    __vbaFileOpen(mode, length, number, path);
+    __vbaFileOpen(mode, length, static_cast<SHORT>(number), path);
     SysFreeString(path);
 }
 
@@ -346,7 +346,7 @@ void input_statements() {
     __vbaFileClose(22);
     open(kInput, 22, "wfcio_m.tmp");
     const auto name = [](const wchar_t* const from, const wchar_t* const to) {
-        return error_of([&] { __vbaNameFile(text(from), text(to)); });
+        return error_of([&] { __vbaNameFile(text(to), text(from)); });
     };
     record("name open err",
            std::to_string(name(L"wfcio_m.tmp", L"wfcio_n.tmp")));

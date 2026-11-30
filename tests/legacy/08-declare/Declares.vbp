@@ -1,0 +1,7 @@
+Type=Exe
+Module=Program; Program.bas
+Startup="Sub Main"
+ExeName32="Declares.exe"
+Name="Declares"
+CompilationType=0
+OptimizationType=0

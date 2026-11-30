@@ -82,6 +82,23 @@ IUnknown* create_from(const ClassInfo* const info) {
         return nullptr;
     }
     IUnknown* object = nullptr;
+    if (vbrun::is_collection_class(*info->clsid)) {
+        // The VBA Collection is the runtime's own class.
+        IUnknown* const made = vbrun::new_collection();
+        if (made == nullptr) {
+            static_cast<void>(vbrun::raise(7));
+            return nullptr;
+        }
+        const HRESULT asked = made->QueryInterface(
+            info->iid == nullptr ? IID_IUnknown : *info->iid,
+            reinterpret_cast<void**>(&object));
+        made->Release();
+        if (FAILED(asked) || object == nullptr) {
+            static_cast<void>(vbrun::raise(kCannotCreate));
+            return nullptr;
+        }
+        return object;
+    }
     const HRESULT made = CoCreateInstance(
         *info->clsid, nullptr, CLSCTX_INPROC_SERVER | CLSCTX_LOCAL_SERVER,
         info->iid == nullptr ? IID_IUnknown : *info->iid,

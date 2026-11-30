@@ -7,3 +7,8 @@
 *.bmp binary
 *.frx binary
 *.pdf binary
+
+# The legacy corpus is kept byte for byte: Visual Basic 6 reads CRLF sources,
+# the programs are binaries and write CRLF output.
+tests/legacy/** -text
+*.exe binary

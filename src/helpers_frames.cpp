@@ -215,6 +215,32 @@ void* statement_address(const VbFrame* const frame, const LONG index) {
     return table != nullptr && index >= 0 ? table[index] : nullptr;
 }
 
+// The line number (Erl) of a statement: a procedure with line numbers has
+// flag 0x40 in its descriptor and, at +0x18, a table of a count and one
+// 16-bit line per statement (0 before the first line number). Statements
+// are numbered from 1, as in the statement table (whose entry 0 is its
+// count).
+int statement_line(const VbFrame* const frame, const LONG index) {
+    WORD flags = 0;
+    std::memcpy(&flags, frame->procedure, sizeof flags);
+    if ((flags & 0x40U) == 0 || index < 1) {
+        return 0;
+    }
+    const unsigned char* table = nullptr;
+    std::memcpy(&table, frame->procedure + 0x18, sizeof table);
+    if (table == nullptr) {
+        return 0;
+    }
+    DWORD count = 0;
+    std::memcpy(&count, table, sizeof count);
+    if (static_cast<DWORD>(index) > count) {
+        return 0;
+    }
+    WORD line = 0;
+    std::memcpy(&line, table + 4 + 2 * (index - 1), sizeof line);
+    return line;
+}
+
 void* label_address(const VbFrame* const frame, const LONG id) {
     const LONG* table = nullptr;
     std::memcpy(&table, frame->procedure + 0x10, sizeof table);
@@ -246,9 +272,32 @@ __declspec(naked) void __cdecl continue_at(void* /*address*/,
 }
 
 // The frames above `frame` are unwound (their handlers run); on x86 RtlUnwind
-// returns to its caller with the frame at fs:[0].
-void unwind_to(VbFrame* const frame, EXCEPTION_RECORD* const record) {
-    RtlUnwind(frame, nullptr, record, nullptr);
+// returns to its caller with the frame at fs:[0]. RtlUnwind does not keep
+// ebx, esi and edi, so they are saved here and the stack is restored from
+// the frame pointer.
+using RtlUnwindFunction = void(WINAPI*)(PVOID, PVOID, PEXCEPTION_RECORD, PVOID);
+const RtlUnwindFunction g_rtl_unwind = &RtlUnwind;
+
+__declspec(naked) void __stdcall unwind_to(VbFrame* /*frame*/,
+                                           EXCEPTION_RECORD* /*record*/) {
+    __asm {
+        push ebp
+        mov ebp, esp
+        push ebx
+        push esi
+        push edi
+        push 0
+        push dword ptr [ebp + 12]
+        push 0
+        push dword ptr [ebp + 8]
+        call dword ptr [g_rtl_unwind]
+        lea esp, [ebp - 12]
+        pop edi
+        pop esi
+        pop ebx
+        pop ebp
+        ret 8
+    }
 }
 
 [[noreturn]] void resume_at(VbFrame* const frame, void* const address) {
@@ -292,9 +341,10 @@ extern "C" {
 
 // Resume (-2), Resume Next (-1) or Resume label (any other value, the
 // compiled code jumps itself): only inside an error handler (else error 20);
-// the error is cleared and the handler left.
-void WINAPI __vbaResume(const LONG target) {
-    VbFrame* const frame = reinterpret_cast<VbFrame*>(__readfsdword(0));
+// the error is cleared and the handler left. `frame` is the compiled
+// procedure's frame, read at fs:[0] by __vbaResume before any frame of the
+// runtime's own is registered.
+void __cdecl vbrun_resume(VbFrame* const frame, const LONG target) {
     if ((frame->flags & kHandling) == 0) {
         static_cast<void>(vbrun::raise(20));
         return;
@@ -307,6 +357,17 @@ void WINAPI __vbaResume(const LONG target) {
         if (address != nullptr) {
             resume_at(frame, address);
         }
+    }
+}
+
+__declspec(naked) void WINAPI __vbaResume(const LONG /*target*/) {
+    __asm {
+        mov eax, dword ptr fs:[0]
+        push dword ptr [esp + 4]
+        push eax
+        call vbrun_resume
+        add esp, 8
+        ret 4
     }
 }
 
@@ -334,8 +395,9 @@ int __cdecl __vbaExceptHandler(EXCEPTION_RECORD* const record,
         return ExceptionContinueSearch;
     }
     if (error != vbrun::last_error()) {
-        static_cast<void>(vbrun::raise(error));
+        vbrun::set_error(error);
     }
+    vbrun::set_erl(statement_line(frame, frame->statement));
     unwind_to(frame, record);
     frame->resume_statement = frame->statement;
     if (frame->target != -1) {

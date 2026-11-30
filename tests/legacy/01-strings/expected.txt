@@ -1,0 +1,15 @@
+[The quick brown fox][The quick brown fox  ][  The quick brown fox]
+THE QUICK BROWN FOX|the quick brown fox|19
+The|fox|quick|brown fox
+13 18 18 5
+The quick br0wn f0x|The quick br*wn f*x
+xof nworb kciuq ehT|   |xxxx|AA
+65 a 122 B
+The QUICK brown fox
+3:a+b++c
+1 0 -1
+True False True
+ff 10  42 -7
+1234.50 12.5% ABC
+Hello World|6
+ABCDEFGHIJ True True

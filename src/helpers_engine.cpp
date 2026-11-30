@@ -108,8 +108,9 @@ std::wstring application_title() {
 
 // The error of a Declare'd call with the text Visual Basic gives it.
 void raise_with_text(const int number, const std::string& text) {
-    static_cast<void>(vbrun::raise(number));
+    vbrun::set_error(number);
     vbrun::error_detail().description = widen(text);
+    vbrun::signal_error();
 }
 
 [[noreturn]] void end_program() {
@@ -273,6 +274,101 @@ struct Context {
 
 thread_local LONG g_contexts = 0;
 
+// The Static variables of a standard module live in a block the compiler
+// reserves (ModuleStatic, +0x14 of the module's object descriptor); compiled
+// code reaches it through a pointer in the module's data (ModulePublic, +0x10)
+// at the offset +0x24 gives. The reference stores that pointer before Sub Main
+// runs (measured with a compiled program: Static n at ModuleStatic + 4).
+// The project data is at +0x30 of the header, its object table at +4 of that,
+// and the table has the object count at +0x2a and the descriptors (0x30 bytes
+// each) at +0x30. Classes and forms (type bit 2) keep theirs per instance,
+// which needs the object engine.
+void link_module_statics(const void* const header) {
+    const char* const project = header_address(header, 0x30);
+    if (project == nullptr) {
+        return;
+    }
+    const char* table = nullptr;
+    std::memcpy(&table, project + 4, sizeof table);
+    if (table == nullptr) {
+        return;
+    }
+    WORD count = 0;
+    std::memcpy(&count, table + 0x2a, sizeof count);
+    const char* descriptors = nullptr;
+    std::memcpy(&descriptors, table + 0x30, sizeof descriptors);
+    if (descriptors == nullptr) {
+        return;
+    }
+    for (WORD at = 0; at < count; ++at) {
+        const char* const descriptor = descriptors + at * 0x30;
+        char* module_public = nullptr;
+        char* module_static = nullptr;
+        DWORD offset = 0;
+        DWORD type = 0;
+        std::memcpy(&module_public, descriptor + 0x10, sizeof module_public);
+        std::memcpy(&module_static, descriptor + 0x14, sizeof module_static);
+        std::memcpy(&offset, descriptor + 0x24, sizeof offset);
+        std::memcpy(&type, descriptor + 0x28, sizeof type);
+        if ((type & 2U) != 0 || module_public == nullptr ||
+            module_static == nullptr || offset == 0 || offset > 0xFFFFU) {
+            continue;
+        }
+        std::memcpy(module_public + offset, &module_static,
+                    sizeof module_static);
+    }
+}
+
+// The error of an exception that no procedure of the program handled: one
+// the runtime raised (0xC000008F with two parameters), a division by zero or
+// an overflow; 0 for any other.
+int unhandled_error(const EXCEPTION_POINTERS* const pointers, int* const out) {
+    const EXCEPTION_RECORD* const record = pointers->ExceptionRecord;
+    int error = 0;
+    switch (record->ExceptionCode) {
+        case EXCEPTION_FLT_INEXACT_RESULT:
+            error = record->NumberParameters == 2 ? vbrun::last_error() : 0;
+            break;
+        case EXCEPTION_INT_DIVIDE_BY_ZERO:
+        case EXCEPTION_FLT_DIVIDE_BY_ZERO:
+            error = 11;
+            break;
+        case EXCEPTION_INT_OVERFLOW:
+        case EXCEPTION_FLT_OVERFLOW:
+            error = 6;
+            break;
+        default:
+            break;
+    }
+    *out = error;
+    return error != 0 ? EXCEPTION_EXECUTE_HANDLER : EXCEPTION_CONTINUE_SEARCH;
+}
+
+// Sub Main; the error that ended it when no procedure handled it, else 0.
+int run_sub_main(const char* const sub_main) {
+    int error = 0;
+    __try {
+        reinterpret_cast<void(WINAPI*)()>(const_cast<char*>(sub_main))();
+    } __except (unhandled_error(GetExceptionInformation(), &error)) {
+        return error;
+    }
+    return 0;
+}
+
+// An error no procedure handled: the message box of a compiled program
+// ("Run-time error 'n':" and the description), then the program ends.
+void report_unhandled(const int error) {
+    std::wstring description = vbrun::error_detail().description;
+    if (description.empty() || vbrun::last_error() != error) {
+        const wchar_t* const message = vbrun::error_message(error);
+        description = message == nullptr ? L"" : message;
+    }
+    const std::wstring text =
+        L"Run-time error '" + std::to_wstring(error) + L"':\n\n" + description;
+    MessageBoxW(nullptr, text.c_str(), application_title().c_str(),
+                MB_OK | MB_ICONEXCLAMATION);
+}
+
 }  // namespace
 
 extern "C" {
@@ -375,7 +471,12 @@ void WINAPI ThunRTMain(const void* const header) {
     if (sub_main == nullptr) {
         unsupported("a program that starts with a form");
     }
-    reinterpret_cast<void(WINAPI*)()>(const_cast<char*>(sub_main))();
+    link_module_statics(header);
+    vbrun::set_program_running(true);
+    const int error = run_sub_main(sub_main);
+    if (error != 0) {
+        report_unhandled(error);
+    }
     end_program();
 }
 

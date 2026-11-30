@@ -10,16 +10,48 @@ thread_local int g_error = 0;
 thread_local int g_erl = 0;
 thread_local DWORD g_dll_error = 0;
 thread_local ErrorDetail g_detail;
+thread_local int g_quiet = 0;
+bool g_program = false;
 
 }  // namespace
+
+void set_program_running(const bool running) {
+    g_program = running;
+}
+
+bool program_running() {
+    return g_program;
+}
+
+QuietErrors::QuietErrors() {
+    ++g_quiet;
+}
+
+QuietErrors::~QuietErrors() {
+    --g_quiet;
+}
+
+void set_error(const int vb_error) {
+    g_error = vb_error;
+    g_detail = ErrorDetail();
+}
+
+void signal_error() {
+#if defined(_M_IX86)
+    if (g_program && g_quiet == 0 && g_error != 0) {
+        const ULONG_PTR parameters[2] = {0, 0};
+        RaiseException(EXCEPTION_FLT_INEXACT_RESULT, 0, 2, parameters);
+    }
+#endif
+}
 
 ErrorDetail& error_detail() {
     return g_detail;
 }
 
 HRESULT raise(const int vb_error) {
-    g_error = vb_error;
-    g_detail = ErrorDetail();
+    set_error(vb_error);
+    signal_error();
     // The reference turns a Visual Basic error into 0x800A0000 | number (zero
     // stays zero).
     return vb_error == 0 ? S_OK

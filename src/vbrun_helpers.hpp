@@ -21,8 +21,40 @@
 namespace vbrun {
 
 // A run-time error of the program (`Err.Number`): remembered for the thread
-// that raised it. Returns the HRESULT a helper hands back for the error.
+// that raised it (set_error), then signalled (signal_error). Returns the
+// HRESULT a helper hands back for the error; while a compiled program runs
+// on x86 it does not return, the error goes to the program's handler.
 HRESULT raise(int vb_error);
+
+// The error is remembered (its details cleared) but not signalled: for the
+// helpers that only set the number (Err.Number = n) or add details first.
+void set_error(int vb_error);
+
+// The error of the thread, if any, goes to the On Error handler of the
+// running compiled program: an exception 0xC000008F with two parameters,
+// which __vbaExceptHandler turns into the thread's error. Nothing happens
+// outside a compiled program (no program started with ThunRTMain), on other
+// architectures, or inside a QuietErrors scope.
+void signal_error();
+
+// The VBA Collection (helpers_collection.cpp): its class, and a new one
+// (one reference).
+bool is_collection_class(const CLSID& clsid);
+IUnknown* new_collection();
+
+// ThunRTMain marks the process as running a compiled program.
+void set_program_running(bool running);
+bool program_running();
+
+// While one exists on the thread, errors are only remembered (the exception
+// handler records the error of an exception this way).
+class QuietErrors {
+public:
+    QuietErrors();
+    ~QuietErrors();
+    QuietErrors(const QuietErrors&) = delete;
+    QuietErrors& operator=(const QuietErrors&) = delete;
+};
 
 // What the Err object keeps besides the number, per thread: it is cleared
 // whenever a new error is raised.

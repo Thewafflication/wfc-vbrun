@@ -82,6 +82,7 @@ set(
   src/helpers_foreach.cpp
   src/helpers_settings.cpp
   src/helpers_objects.cpp
+  src/helpers_collection.cpp
   src/helpers_errobj.cpp
   src/helpers_errors.cpp
   src/helpers_finance.cpp
@@ -326,6 +327,7 @@ if(BUILD_TESTING AND WFC_BUILD_TESTS)
       vbrun_objects_tests
       tests/vbrun_objects_tests.cpp
       src/helpers_objects.cpp
+      src/helpers_collection.cpp
       src/helpers_errors.cpp
       src/vbrun_state.cpp
     )
@@ -613,6 +615,26 @@ if(BUILD_TESTING AND WFC_BUILD_TESTS)
         LABELS "integration;vbrun"
         RESOURCE_LOCK registry
         SKIP_RETURN_CODE 77
+    )
+  endif()
+  # The legacy x86 corpus: programs compiled by Visual Basic 6 run with this
+  # msvbvm60.dll beside them and must print what the original runtime prints
+  # (tests/legacy, scripts/New-LegacyCorpus.ps1). Only an x86 runtime can
+  # load them.
+  find_program(WFC_VBRUN_PWSH pwsh)
+  if(MSVC AND CMAKE_SIZEOF_VOID_P EQUAL 4 AND WFC_VBRUN_PWSH)
+    add_test(
+      NAME ${vbrun_t}TC-0046-legacy
+      COMMAND
+        "${WFC_VBRUN_PWSH}" -NoProfile -File
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/Test-LegacyCorpus.ps1" -Runtime
+        "$<TARGET_FILE:wfc_vbrun>" -Corpus
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/legacy" -Work
+        "${CMAKE_CURRENT_BINARY_DIR}/work-legacy"
+    )
+    set_tests_properties(
+      ${vbrun_t}TC-0046-legacy
+      PROPERTIES LABELS "integration;vbrun;legacy-x86" TIMEOUT 600
     )
   endif()
 endif()

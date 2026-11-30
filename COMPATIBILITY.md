@@ -44,6 +44,10 @@ Every export is called by at least one test (see
 - `vbrun_static_tests` (`TC-0044-static`) links the static library.
 - `vbrun_dll_test` (`TC-0045-dll`, in C) loads the DLL and checks its
   version and registration.
+- The legacy corpus (`TC-0046-legacy`, x86 only) runs eight programs
+  compiled by Visual Basic 6 with this `msvbvm60.dll` beside them and
+  compares their output with what the original runtime gives them
+  (`tests/legacy`).
 
 ## Known gaps
 
@@ -56,9 +60,19 @@ Every export is called by at least one test (see
   profile of `REQ-0002` (2026-11-18). It affects programs compiled to
   p-code and programs that start with a form or create the project's own
   classes.
-- `__vbaExceptHandler` and `__vbaResume` jump into the frames of compiled
-  code on x86 only; the runtime's helpers report an error as the
-  thread's error, not as an exception, so only hardware exceptions
-  reach the handler.
+- The `App`, `Screen` and other members of the VB global object
+  (`__vbaNew2` of the VB `Global` class) belong to the object engine and are
+  not available to a compiled program.
+- Errors reach the `On Error` handlers of compiled code on x86 only. There,
+  while a program started by `ThunRTMain` runs, an error a helper raises is
+  an exception (0xC000008F with two parameters) that `__vbaExceptHandler`
+  hands to the procedure's handler, with `Erl` from the procedure's line
+  table; an error no procedure handles shows "Run-time error" and ends the
+  program. Elsewhere (other architectures, a helper called outside a
+  compiled program, as the unit tests do) the error stays the thread's
+  error and the helper returns.
+- `New Collection` gives the runtime's own Collection (Item, Add, Count,
+  Remove, For Each, late binding); its enumerator walks the items as they
+  were when the loop started.
 - The error numbers of some conversions differ from Microsoft's (see the WFC
   planning notes for the distribution milestone).
