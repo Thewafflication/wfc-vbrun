@@ -2,7 +2,7 @@
 
 **Content type:** Project requirement
 
-**Status:** Proposed
+**Status:** Implemented
 
 **Source:** Installed Visual Basic 6.0 runtime (`MSVBVM60.DLL`)
 
@@ -73,3 +73,9 @@ library directly.
 `TC-0045-dll` loads the DLL from a C program and checks its version
 resource and registration. `TC-0001-library` checks the export
 directory.
+
+Verified by the tests listed under Verification.
+
+Status set by the MP-0010 requirement triage of WFC
+(`planning/MP-0010-requirement-triage.md` in `Thewafflication/wfc`,
+2026-12-02).

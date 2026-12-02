@@ -2,7 +2,7 @@
 
 **Content type:** Project requirement
 
-**Status:** Proposed
+**Status:** Implemented
 
 **Source:** Installed Visual Basic 6.0 runtime (`MSVBVM60.DLL`)
 
@@ -51,3 +51,9 @@ profile that identifies the affected compiled VB6 programs.
 exports at their reference ordinals, empty slots left empty (ordinals 100 to
 2010). `TC-0001-library` parses the built DLL's export directory and
 compares base, slot count, names, ordinals and holes with the inventory.
+
+Verified by the tests listed under Verification.
+
+Status set by the MP-0010 requirement triage of WFC
+(`planning/MP-0010-requirement-triage.md` in `Thewafflication/wfc`,
+2026-12-02).

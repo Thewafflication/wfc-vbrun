@@ -2,7 +2,7 @@
 
 **Content type:** Project requirement
 
-**Status:** Proposed
+**Status:** Implemented
 
 **Source:** Installed Visual Basic 6.0 runtime (`MSVBVM60.DLL`)
 
@@ -80,3 +80,9 @@ All 21 exports have an implementation (`src/implemented.txt`).
 `TC-0014-x87math` compares the two forms value by value on x86.
 
 The implementation status by family, and how each was measured, is in [implementation-status.md](implementation-status.md).
+
+Verified by the tests listed under Verification.
+
+Status set by the MP-0010 requirement triage of WFC
+(`planning/MP-0010-requirement-triage.md` in `Thewafflication/wfc`,
+2026-12-02).
