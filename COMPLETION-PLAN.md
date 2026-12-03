@@ -8,7 +8,7 @@
 
 The repository reports all 635 named exports implemented and each called by a
 test. Reference call cases exist, but export coverage does not establish
-behavior parity. The compatibility and older roadmap version labels are stale.
+behavior parity. The older roadmap version label is historical.
 The p-code and object engines remain outside the WFC 1.0 profile.
 
 This plan defines proposed work, not a claim that compatibility has been
@@ -29,6 +29,9 @@ change with requirements, tests and evidence updated together.
   missing behavior; resolve stale version and control-factory claims.
 - [ ] **M1.3** Publish the matrix with explicit verified, partial, unknown and
   deferred states.
+
+**Progress:** See the [M1 evidence inventory](M1-EVIDENCE.md). The remaining
+unchecked work and scope decisions are open.
 
 **Exit:** All increments have linked evidence or an explicitly approved
 variance; the milestone status and remaining work are recorded.
