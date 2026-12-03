@@ -1,5 +1,11 @@
 # wfc-vbrun roadmap
 
+**Planning update (2026-12-03):** The proposed
+[completion plan](COMPLETION-PLAN.md) controls the next milestones and
+increments. The older tracks and checklists below are historical context;
+verify their version and status claims against current evidence.
+
+
 Library: **VBRUN compatibility library** (`msvbvm60.dll`), the WFC replacement for `MSVBVM60.DLL`.
 Current version **0.6.0**, targeting **MSVBVM60.DLL 6.0.98 (Visual Basic 6.0 SP6)**.
 

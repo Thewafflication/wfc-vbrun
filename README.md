@@ -1,5 +1,18 @@
 # wfc-vbrun
 
+
+## Current compatibility status
+
+Version 0.8.0. The repository reports all 635 named exports implemented and
+each called by a test. Reference call cases exist, but export coverage does
+not establish behavior parity. The compatibility and older roadmap version
+labels are stale. The p-code and object engines remain outside the WFC 1.0
+profile.
+
+See the [completion plan](COMPLETION-PLAN.md) for milestones, increments,
+evidence and exit criteria. The plan is proposed; unchecked work and
+reference behavior are not yet verified.
+
 The VBRUN compatibility library of WFC: an `MSVBVM60.DLL`-compatible export
 directory (`msvbvm60.dll`, ordinal base 100, 635 named exports in 1,911 slots)
 with real implementations for the helpers WFC has confirmed against the
