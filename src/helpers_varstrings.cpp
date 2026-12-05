@@ -667,21 +667,21 @@ BSTR WINAPI rtcStrFromVar(VARIANT* const operand) {
     } else {
         VARIANT number;
         VariantInit(&number);
-        HRESULT status = S_OK;
+        const VARIANT* value = operand;
         if (vt == VT_EMPTY) {
             number.vt = VT_I2;
             number.iVal = 0;
+            value = &number;
         } else if (vt == VT_BSTR) {
-            status = VariantChangeTypeEx(&number, operand, language_locale(), 0,
-                                         VT_R8);
-        } else {
-            status = VariantCopyInd(&number, operand);
+            const HRESULT status = VariantChangeTypeEx(
+                &number, operand, language_locale(), 0, VT_R8);
+            if (FAILED(status)) {
+                static_cast<void>(vbrun::raise_hresult(status));
+                return nullptr;
+            }
+            value = &number;
         }
-        if (FAILED(status)) {
-            static_cast<void>(vbrun::raise_hresult(status));
-            return nullptr;
-        }
-        if (!text_of(&number, text)) {
+        if (!text_of(value, text)) {
             return nullptr;
         }
         const bool negative = text.starts_with(L'-');

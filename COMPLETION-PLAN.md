@@ -38,12 +38,27 @@ variance; the milestone status and remaining work are recorded.
 
 ### M2: Runtime conformance
 
-- [ ] **M2.1** Expand differential conversion, string, variant and boundary
-  cases against the reference runtime.
-- [ ] **M2.2** Add error number, ownership and calling-convention fixtures,
-  including failures and compiled frames.
-- [ ] **M2.3** Fix discrepancies in small increments and link each fix to a
-  requirement and regression case.
+- [x] **M2.1** [TC-0025][m2-convert] adds radix and rounding boundaries.
+  [TC-0029][m2-varstrings] adds fractional `Str` and `InStr` compare modes.
+- [x] **M2.2** [TC-0017][m2-frames] checks conversion errors 6, 13 and 94,
+  caller ownership on failure and success, and exception delivery to a
+  compiled MSVC x86 frame. [TC-0046][m2-legacy] exercises VB6 `On Error`,
+  `Resume` and `Erl` with the recorded native corpus.
+- [x] **M2.3** [REQ-0004][m2-services] links the `Str` formatting,
+  Variant ownership and `InStr` fixes to their regression cases.
+  [REQ-0003][m2-helpers] covers the compiler conversion helpers.
+
+The [compatibility record](COMPATIBILITY.md) links the captured VB6
+results and documents the remaining limitations. The `InStr` comparison
+cases cover ASCII. Locale-specific collation and conversion errors
+outside the recorded cases remain open.
+
+[m2-convert]: tests/tc-0025-cases-convert.tex
+[m2-varstrings]: tests/tc-0029-cases-varstrings.tex
+[m2-frames]: tests/tc-0017-frames.tex
+[m2-legacy]: tests/legacy/README.md
+[m2-services]: requirements/req-0004-language-runtime-exports.md
+[m2-helpers]: requirements/req-0003-compiler-helper-exports.md
 
 **Exit:** All increments have linked evidence or an explicitly approved
 variance; the milestone status and remaining work are recorded.

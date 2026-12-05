@@ -13,7 +13,9 @@ WFC shall reproduce the callable language services used for strings, characters,
 For positive Single and Currency Variants between zero and one,
 `rtcStrFromVar` and `rtcVarStrFromVar` retain the leading sign space
 and omit the zero before the decimal separator. TC-0029 covers this
-format for both exports.
+format for both exports. A failed `rtcVarStrFromVar` leaves the output
+Variant and the caller's input ownership intact. TC-0017 checks both
+failure and successful replacement of the output.
 
 For `InStr` on Variants (`rtcInStrChar`), comparison mode 0 matches
 case, and modes 1 and 3 ignore case. TC-0029 also checks an ASCII

@@ -434,7 +434,9 @@ if(BUILD_TESTING AND WFC_BUILD_TESTS)
     add_executable(
       vbrun_frames_tests
       tests/vbrun_frames_tests.cpp
+      src/helpers_convert.cpp
       src/helpers_frames.cpp
+      src/helpers_varstrings.cpp
       src/helpers_errors.cpp
       src/vbrun_state.cpp
     )

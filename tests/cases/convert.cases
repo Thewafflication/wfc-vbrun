@@ -26,3 +26,8 @@ __vbaI2Str s"1.5" => w
 __vbaUI1Str s"200" => w
 __vbaUI1Str s"7" => w
 __vbaUI1Str s"255" => w
+# Boundaries from the WFC VB6 argument probe.
+__vbaI4Str s"&HFFFF" => i
+__vbaI2Str s"&HFFFF" => w
+__vbaI2Str s"-2.5" => w
+__vbaUI1Str s"4e-2" => w

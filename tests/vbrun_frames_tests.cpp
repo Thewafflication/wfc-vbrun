@@ -9,8 +9,17 @@
 
 #include <cstdint>
 #include <cstdio>
+#include <cwchar>
 
 #include "../src/vbrun_helpers.hpp"
+
+extern "C" {
+LONG WINAPI __vbaI4Str(BSTR text);
+SHORT WINAPI __vbaI2Str(BSTR text);
+BYTE WINAPI __vbaUI1Str(BSTR text);
+BSTR WINAPI rtcStrFromVar(VARIANT* operand);
+VARIANT* WINAPI rtcVarStrFromVar(VARIANT* result, VARIANT* operand);
+}
 
 namespace {
 
@@ -21,6 +30,90 @@ void expect(const bool ok, const char* const what) {
         std::fprintf(stderr, "FAIL: %s\n", what);
         ++failures;
     }
+}
+
+class UnknownValue final : public IUnknown {
+public:
+    HRESULT STDMETHODCALLTYPE QueryInterface(REFIID iid, void** out) override {
+        *out = nullptr;
+        if (iid != IID_IUnknown) {
+            return E_NOINTERFACE;
+        }
+        *out = static_cast<IUnknown*>(this);
+        AddRef();
+        return S_OK;
+    }
+
+    ULONG STDMETHODCALLTYPE AddRef() override { return ++references; }
+
+    ULONG STDMETHODCALLTYPE Release() override { return --references; }
+
+    ULONG references = 1;
+};
+
+void conversion_errors() {
+    BSTR invalid = SysAllocString(L"12abc");
+    BSTR int_overflow = SysAllocString(L"32767.5");
+    BSTR byte_overflow = SysAllocString(L"255.5");
+    expect(invalid != nullptr && int_overflow != nullptr &&
+               byte_overflow != nullptr,
+           "allocate conversion inputs");
+    if (invalid != nullptr && int_overflow != nullptr &&
+        byte_overflow != nullptr) {
+        vbrun::clear_error();
+        expect(__vbaI4Str(invalid) == 0 && vbrun::last_error() == 13,
+               "CLng of invalid text is error 13");
+        vbrun::clear_error();
+        expect(__vbaI2Str(int_overflow) == 0 && vbrun::last_error() == 6,
+               "CInt rounds out of range with error 6");
+        vbrun::clear_error();
+        expect(__vbaUI1Str(byte_overflow) == 0 && vbrun::last_error() == 6,
+               "CByte rounds out of range with error 6");
+    }
+    SysFreeString(byte_overflow);
+    SysFreeString(int_overflow);
+    SysFreeString(invalid);
+
+    VARIANT operand = {};
+    operand.vt = VT_NULL;
+    vbrun::clear_error();
+    BSTR failed = rtcStrFromVar(&operand);
+    expect(failed == nullptr && vbrun::last_error() == 94,
+           "Str$ of Null is error 94");
+    SysFreeString(failed);
+}
+
+void variant_ownership() {
+    UnknownValue object;
+    VARIANT operand = {};
+    operand.vt = VT_UNKNOWN;
+    operand.punkVal = &object;
+
+    VARIANT output = {};
+    output.vt = VT_BSTR;
+    BSTR previous = SysAllocString(L"previous");
+    output.bstrVal = previous;
+    expect(previous != nullptr, "allocate previous Variant string");
+
+    vbrun::clear_error();
+    VARIANT* returned = rtcVarStrFromVar(&output, &operand);
+    expect(returned == &output && output.vt == VT_BSTR &&
+               output.bstrVal == previous && object.references == 1,
+           "failed Str preserves the output and releases input references");
+    VariantClear(&operand);
+    expect(object.references == 0, "the caller owns the input reference");
+
+    LONG number = 5;
+    operand.vt = VT_I4 | VT_BYREF;
+    operand.plVal = &number;
+    vbrun::clear_error();
+    returned = rtcVarStrFromVar(&output, &operand);
+    expect(number == 5 && returned == &output && output.vt == VT_BSTR &&
+               output.bstrVal != nullptr &&
+               std::wcscmp(output.bstrVal, L" 5") == 0 &&
+               vbrun::last_error() == 0,
+           "Str reads a by-reference input and replaces the output");
+    VariantClear(&output);
 }
 
 }  // namespace
@@ -39,6 +132,33 @@ int __cdecl __vbaExceptHandler(EXCEPTION_RECORD* record, void* frame,
 }
 
 namespace {
+
+int conversion_exception_filter(const EXCEPTION_POINTERS* exception) {
+    const EXCEPTION_RECORD& record = *exception->ExceptionRecord;
+    return record.ExceptionCode == EXCEPTION_FLT_INEXACT_RESULT &&
+                   record.NumberParameters == 2
+               ? EXCEPTION_EXECUTE_HANDLER
+               : EXCEPTION_CONTINUE_SEARCH;
+}
+
+void compiled_conversion_frame() {
+    const BSTR invalid = SysAllocString(L"12abc");
+    expect(invalid != nullptr, "allocate compiled conversion input");
+    if (invalid == nullptr) {
+        return;
+    }
+    int caught = 0;
+    vbrun::clear_error();
+    vbrun::set_program_running(true);
+    __try {
+        static_cast<void>(__vbaI4Str(invalid));
+    } __except (conversion_exception_filter(GetExceptionInformation())) {
+        caught = vbrun::last_error();
+    }
+    vbrun::set_program_running(false);
+    SysFreeString(invalid);
+    expect(caught == 13, "compiled frame receives conversion error 13");
+}
 
 // Runs GoSub, then GoSubReturn, which must continue right after the GoSub
 // call: the pass counter reaches 2 and the list is empty again.
@@ -210,6 +330,11 @@ void frames() {
 
 int main() {
     frames();
+    conversion_errors();
+    variant_ownership();
+#if defined(_MSC_VER) && defined(_M_IX86)
+    compiled_conversion_frame();
+#endif
     if (failures == 0) {
         std::printf("vbrun frames: all checks passed\n");
         return 0;

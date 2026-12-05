@@ -1,6 +1,6 @@
 # wfc-vbrun: compatibility with MSVBVM60.DLL
 
-Target: **MSVBVM60.DLL 6.0.98 (Visual Basic 6.0 SP6)**. Library version: **0.8.0**.
+Target: **MSVBVM60.DLL 6.0.98 (Visual Basic 6.0 SP6)**. Library version: **0.8.1**.
 
 `msvbvm60.dll` exports the helper functions of the Visual Basic 6.0 runtime
 (`MSVBVM60.DLL`) under their original names. The list of what the reference
@@ -31,6 +31,11 @@ Every export is called by at least one test (see
 - The call cases (`TC-0023` to `TC-0043`, `TC-NNNN-cases-<family>`) call the exports with the
   arguments in `tests/cases/<family>.cases` and compare the results with
   `.expected`, which holds the installed runtime's answers.
+- TC-0025 checks radix and rounding boundaries. TC-0017 checks conversion
+  errors 6, 13 and 94, Variant ownership and exception delivery in an
+  MSVC x86 frame. Conversion values and errors are recorded in the
+  [VB6 argument probe][vb6-conversion-probe] and
+  [legacy x86 corpus](tests/legacy/README.md).
 - TC-0029 covers `Str` and `Str$` with Single and Currency Variants
   holding 0.1. Both return `" .1"`, matching the
   [recorded VB6 library probe][vb6-library-probe]. It also checks
@@ -87,3 +92,4 @@ Every export is called by at least one test (see
 [vb6-library-probe]: https://github.com/Thewafflication/wfc/blob/fb74f34/evidence/reference/library-probe/vb6-reference.txt#L1008-L1038
 [vb6-argument-probe]: https://github.com/Thewafflication/wfc/blob/fb74f34/evidence/reference/argument-probe/vb6-reference.txt#L957-L961
 [vb6-statement-probe]: https://github.com/Thewafflication/wfc/blob/fb74f34/evidence/reference/statement-probe/vb6-reference.txt#L676-L677
+[vb6-conversion-probe]: https://github.com/Thewafflication/wfc/blob/fb74f34/evidence/reference/argument-probe/vb6-reference.txt#L1488-L1703

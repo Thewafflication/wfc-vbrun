@@ -1,6 +1,6 @@
 # wfc-vbrun roadmap
 
-VBRUN 0.8.0 targets `MSVBVM60.DLL` 6.0.98. The installed reference behind
+VBRUN 0.8.1 targets `MSVBVM60.DLL` 6.0.98. The installed reference behind
 the evidence is x86 file version 6.00.9848. See the
 [completion plan](COMPLETION-PLAN.md) for milestones and the
 [M1 inventory](M1-EVIDENCE.md) for the export and ABI baseline.
@@ -11,8 +11,9 @@ control ProgID and Microsoft type library milestones apply to WFC's
 control libraries. Compiled project object creation and p-code remain
 deferred under REQ-0002.
 
-The next runtime work expands differential call cases, closes verified
-conversion and error differences, and extends the native x86 VB6 corpus.
+The 0.8.1 runtime conformance work expands the conversion and string
+fixtures and checks conversion errors, Variant ownership and compiled
+frames. The next milestone extends the native x86 VB6 corpus.
 See the [compatibility record](COMPATIBILITY.md) for current limits.
 
 ## Platform track

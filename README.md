@@ -3,7 +3,7 @@
 
 ## Current compatibility status
 
-Version 0.8.0. The repository reports all 635 named exports implemented and
+Version 0.8.1. The repository reports all 635 named exports implemented and
 each called by a test. Reference call cases exist, but export coverage does
 not establish behavior parity. The older roadmap version label is historical.
 The p-code and object engines remain outside the WFC 1.0

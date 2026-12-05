@@ -19,11 +19,13 @@
   \texttt{\_\allowbreak{}\_\allowbreak{}vbaGosubReturn},
   \texttt{\_\allowbreak{}\_\allowbreak{}vbaGosubFree},
   \texttt{\_\allowbreak{}\_\allowbreak{}vbaOnError},
-  \texttt{\_\allowbreak{}\_\allowbreak{}vbaExitProc}, Resume).}
+  \texttt{\_\allowbreak{}\_\allowbreak{}vbaExitProc}, Resume).
+  Check conversion error numbers, Variant ownership, and error delivery
+  to a compiled x86 frame.}
 \def\TCPriority{\TCPriorityHigh}
 
 \def\TCRequirementRef{%
-  REQ-0003}
+  REQ-0003, REQ-0004}
 \def\TCDesignRef{%
   Not applicable.}
 \def\TCFeatureRef{%
@@ -62,6 +64,13 @@
       and turned off by \texttt{GoTo 0}, \texttt{ExitProc} and
       \texttt{OnError} clear the error, \texttt{Resume} without an error is
       error 20, and \texttt{Resume} with a label clears the error.
+    \item Check error 13 for invalid Long text, error 6 for Integer and
+      Byte overflow after rounding, and error 94 for \texttt{Str\$} of Null.
+      Verify that a failed \texttt{Str} leaves the caller's result and
+      input reference count intact, and a successful call replaces the
+      result and leaves the by-reference value intact.
+    \item On MSVC x86, enter a compiled exception frame and verify that
+      the Long conversion raises the VB exception with error 13.
     \item CTest records the exit code and, on failure, the program's output
       (\texttt{--output-on-failure}).
   \end{enumerate}}
