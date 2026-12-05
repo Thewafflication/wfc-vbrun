@@ -35,12 +35,10 @@
   values at the first and last ordinal and at a hole.}
 
 \def\TCPreconditions{%
-  The library is built. The test is registered only when the retained
-  inventory
-  \texttt{evidence/\allowbreak{}reference/\allowbreak{}msvbvm60-6.\allowbreak{}0-runtime.\allowbreak{}json}
-  exists (a WFC checkout, or
-  \texttt{WFC\_\allowbreak{}VBRUN\_\allowbreak{}EVIDENCE} names it); the
-  standalone build does not register it.}
+  The Windows library is built. WFC uses its JSON reference inventory.
+  Standalone builds use the reference export tables in REQ-0002 through
+  REQ-0006, or the capture specified by
+  \texttt{WFC\_\allowbreak{}VBRUN\_\allowbreak{}EVIDENCE}.}
 \def\TCEnvironment{%
   Windows with the toolchain of
   \texttt{scripts/\allowbreak{}Invoke-Build.\allowbreak{}ps1}; the local
@@ -64,7 +62,7 @@
     \item CTest runs the test program.
     \item CTest runs \texttt{cmake -P
       tests/\allowbreak{}run\_\allowbreak{}vbrun\_\allowbreak{}tests.\allowbreak{}cmake}
-      with the test program, the DLL, the inventory and the work folder.
+      with the test program, DLL, reference input and work folder.
     \item \texttt{vbrun\_\allowbreak{}tests layout} parses the PE export
       directory of the DLL and compares ordinal base, table size, names,
       ordinals and holes with \texttt{exports.\allowbreak{}csv}.

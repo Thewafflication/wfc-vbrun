@@ -13,7 +13,8 @@ The target label is 6.0.98.
 All 635 name/ordinal pairs in `src/wfcvbrun.def` match the capture.
 The base is 100 and the last ordinal is 2010. The 1,911 slots include
 1,276 holes. This was checked from the source definition against the
-captured PE inventory. TC-0001 in WFC checks the built DLL.
+captured PE inventory. TC-0001 checks the built DLL, using the JSON capture
+in WFC and the recorded requirement tables in the standalone library.
 
 The reference is x86. The ABI uses stdcall for many helpers, ECX/EDX
 register arguments for some compiler helpers, x87 stack operands for

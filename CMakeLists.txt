@@ -177,25 +177,32 @@ if(BUILD_TESTING AND WFC_BUILD_TESTS)
         "${CMAKE_SOURCE_DIR}/evidence/reference/msvbvm60-6.0-runtime.json"
       )
     endif()
-    # The inventory of the reference runtime ships with WFC, not alone.
+    # Standalone uses the reference mappings in REQ-0002 through REQ-0006.
+    # When WFC provides the original JSON capture, use it directly.
     if(EXISTS "${WFC_VBRUN_EVIDENCE}")
-      add_executable(vbrun_tests tests/vbrun_tests.cpp)
-      target_compile_features(vbrun_tests PRIVATE cxx_std_20)
-      wfc_vbrun_harden(vbrun_tests)
-      add_dependencies(vbrun_tests wfc_vbrun)
-      add_test(
-        NAME ${vbrun_t}TC-0001-library
-        COMMAND
-          "${CMAKE_COMMAND}" "-DTESTER=$<TARGET_FILE:vbrun_tests>"
-          "-DDLL=$<TARGET_FILE:wfc_vbrun>" "-DEVIDENCE=${WFC_VBRUN_EVIDENCE}"
-          "-DWORK=${CMAKE_BINARY_DIR}/vbrun-test" -P
-          "${CMAKE_CURRENT_SOURCE_DIR}/tests/run_vbrun_tests.cmake"
-      )
-      set_tests_properties(
-        ${vbrun_t}TC-0001-library
-        PROPERTIES LABELS "unit;vbrun"
+      set(vbrun_reference "-DEVIDENCE=${WFC_VBRUN_EVIDENCE}")
+    else()
+      set(
+        vbrun_reference
+        "-DREQUIREMENTS=${CMAKE_CURRENT_SOURCE_DIR}/requirements"
       )
     endif()
+    add_executable(vbrun_tests tests/vbrun_tests.cpp)
+    target_compile_features(vbrun_tests PRIVATE cxx_std_20)
+    wfc_vbrun_harden(vbrun_tests)
+    add_dependencies(vbrun_tests wfc_vbrun)
+    add_test(
+      NAME ${vbrun_t}TC-0001-library
+      COMMAND
+        "${CMAKE_COMMAND}" "-DTESTER=$<TARGET_FILE:vbrun_tests>"
+        "-DDLL=$<TARGET_FILE:wfc_vbrun>" "${vbrun_reference}"
+        "-DWORK=${CMAKE_BINARY_DIR}/vbrun-test" -P
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/run_vbrun_tests.cmake"
+    )
+    set_tests_properties(
+      ${vbrun_t}TC-0001-library
+      PROPERTIES LABELS "unit;vbrun"
+    )
     # The helpers (REQ-0002 to REQ-0006): behavior of the implemented exports.
     add_executable(vbrun_helper_tests tests/vbrun_helper_tests.cpp)
     target_link_libraries(vbrun_helper_tests PRIVATE oleaut32)

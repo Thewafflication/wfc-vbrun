@@ -24,9 +24,10 @@ implements all 635 of them.
 Every export is called by at least one test (see
 `requirements/implementation-status.md`).
 
-- `vbrun_tests` (`TC-0001-library`) compares the export directory
-  with the reference inventory. It needs the WFC evidence, so it runs in WFC
-  only.
+- `vbrun_tests` (`TC-0001-library`) compares the built export directory
+  with the captured name and ordinal map. Standalone Windows builds use the
+  reference tables in REQ-0002 through REQ-0006. WFC uses the JSON capture
+  directly.
 - The call cases (`TC-0023` to `TC-0043`, `TC-NNNN-cases-<family>`) call the exports with the
   arguments in `tests/cases/<family>.cases` and compare the results with
   `.expected`, which holds the installed runtime's answers.

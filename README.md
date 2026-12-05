@@ -23,8 +23,8 @@ diagnostic, since WFC has no p-code engine.
 
 - `src/` library sources; `implemented.txt` lists the exports that have an
   implementation, `wfcvbrun.def` and `vbrun_exports.inc` are generated from it.
-- `tests/` the export-directory test, the helper tests and the reference call
-  cases (`tests/cases/<family>.cases` with the reference results in
+- `tests/` the export-directory test (also in standalone Windows builds),
+  the helper tests and the reference call cases (`tests/cases/<family>.cases` with the reference results in
   `.expected`).
 - `scripts/` `New-VbrunExports.ps1` regenerates the export files,
   `Probe-Vbrun.ps1` and `Probe-VbrunCases.ps1` probe a 32-bit reference runtime.

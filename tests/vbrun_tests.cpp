@@ -32,10 +32,13 @@ bool read_expected(const char* const path,
         if (comma == std::string::npos) {
             continue;
         }
-        expected[static_cast<unsigned>(std::stoul(line.substr(0, comma)))] =
-            line.substr(comma + 1U);
+        const auto ordinal =
+            static_cast<unsigned>(std::stoul(line.substr(0, comma)));
+        if (!expected.emplace(ordinal, line.substr(comma + 1U)).second) {
+            return false;
+        }
     }
-    return !expected.empty();
+    return expected.size() == 635U;
 }
 
 // Converts an RVA to a file offset using the section table.
@@ -60,7 +63,8 @@ bool rva_to_offset(const std::vector<unsigned char>& file,
 int check_layout(const char* const dll, const char* const csv) {
     std::map<unsigned, std::string> expected;
     if (!read_expected(csv, expected)) {
-        std::fprintf(stderr, "cannot read %s\n", csv);
+        std::fprintf(stderr, "expected 635 distinct reference ordinals: %s\n",
+                     csv);
         return 2;
     }
     std::ifstream stream(dll, std::ios::binary);

@@ -31,7 +31,8 @@ form a binary compatibility boundary independent of the VBA object model.
 
 - `TC-0001-library`
 
-Parse the built PE export directory and compare ordinal base, table size, holes, names, and ordinal assignments with the retained machine-readable inventory.
+Parse the built PE export directory and compare ordinal base, table size, holes, names, and ordinal assignments with the retained JSON inventory. A standalone Windows build
+uses the same captured mappings from REQ-0002 through REQ-0006.
 
 ## Relationships
 
