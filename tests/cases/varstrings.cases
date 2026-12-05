@@ -579,3 +579,8 @@ rtcGetDayOfWeek o v7:40000.75 i2 => V
 rtcGetDayOfWeek o v8"2000-01-01 13:45:10" i0 => V
 rtcGetDayOfWeek o v8"2000-01-01 13:45:10" i1 => V
 rtcGetDayOfWeek o v8"2000-01-01 13:45:10" i2 => V
+# InStr comparison modes from the WFC VB6 argument and statement probes.
+rtcInStrChar o v3:1 v8"Hello world" v8"O" v3:0 => V
+rtcInStrChar o v3:1 v8"Hello world" v8"O" v3:1 => V
+rtcInStrChar o v3:1 v8"Hello world" v8"O" v3:3 => V
+rtcInStrChar o v3:1 v8"ABC" v8"b" v3:1033 => V

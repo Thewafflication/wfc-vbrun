@@ -33,7 +33,10 @@ Every export is called by at least one test (see
   `.expected`, which holds the installed runtime's answers.
 - TC-0029 covers `Str` and `Str$` with Single and Currency Variants
   holding 0.1. Both return `" .1"`, matching the
-  [recorded VB6 library probe][vb6-library-probe].
+  [recorded VB6 library probe][vb6-library-probe]. It also checks
+  case-sensitive and case-insensitive `InStr` matches using modes 0, 1,
+  3 and 1033 from the [argument probe][vb6-argument-probe] and
+  [statement probe][vb6-statement-probe].
 - 22 unit test programs cover the families that need a running program, x87
   operands or registers, or compiled-code frames:
   - `TC-0002-helpers-memory`, `TC-0003-helpers-clock`, `-systemmisc`,
@@ -82,3 +85,5 @@ Every export is called by at least one test (see
   planning notes for the distribution milestone).
 
 [vb6-library-probe]: https://github.com/Thewafflication/wfc/blob/fb74f34/evidence/reference/library-probe/vb6-reference.txt#L1008-L1038
+[vb6-argument-probe]: https://github.com/Thewafflication/wfc/blob/fb74f34/evidence/reference/argument-probe/vb6-reference.txt#L957-L961
+[vb6-statement-probe]: https://github.com/Thewafflication/wfc/blob/fb74f34/evidence/reference/statement-probe/vb6-reference.txt#L676-L677

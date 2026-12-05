@@ -15,6 +15,10 @@ For positive Single and Currency Variants between zero and one,
 and omit the zero before the decimal separator. TC-0029 covers this
 format for both exports.
 
+For `InStr` on Variants (`rtcInStrChar`), comparison mode 0 matches
+case, and modes 1 and 3 ignore case. TC-0029 also checks an ASCII
+case-insensitive match with mode 1033.
+
 The compatibility DLL shall export all 198 symbols below at the
 listed ordinals. Reference RVAs identify the inspected binary but are not
 required implementation addresses.

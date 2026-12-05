@@ -16,8 +16,8 @@
 \def\TCPurpose{%
   Verify, against the installed runtime's own answers, \texttt{Left},
   \texttt{Right}, \texttt{Mid} and \texttt{String} on Variants, and
-  \texttt{Str}, \texttt{Hex} and \texttt{Oct} on Variants (calls that raise
-  an error are not cases).}
+  \texttt{Str}, \texttt{Hex} and \texttt{Oct} on Variants. Check the
+  \texttt{InStr} comparison modes against recorded matches.}
 \def\TCPriority{\TCPriorityHigh}
 
 \def\TCRequirementRef{%
@@ -48,7 +48,7 @@
   Not applicable.}
 
 \def\TCInputData{%
-  The 578 call cases of
+  The 582 call cases of
   \texttt{tests/\allowbreak{}cases/\allowbreak{}varstrings.\allowbreak{}cases},
   one call of an export with its arguments per line (Strings, Longs,
   Variants, output Variants).}
@@ -70,7 +70,7 @@
       (\texttt{--output-on-failure}).
   \end{enumerate}}
 \def\TCExpectedResult{%
-  All 578 results equal the recorded results; the program prints
+  All 582 results equal the recorded results; the program prints
   \texttt{cases ok: N checks} and exits 0. A difference prints the case, the
   expected and the actual text, and the exit code is 1.}
 \def\TCPostConditions{%

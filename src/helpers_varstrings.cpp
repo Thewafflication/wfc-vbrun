@@ -326,7 +326,7 @@ VARIANT* search(VARIANT* const result, const VARIANT* const start,
         return give_long(
             result, at == std::string::npos ? 0 : static_cast<LONG>(at + 1U));
     }
-    if (mode == 1) {
+    if (mode == 1 || mode >= 3) {
         for (wchar_t& unit : haystack) {
             unit = lower_of(unit);
         }
@@ -615,8 +615,8 @@ VARIANT* WINAPI rtcGetSecondOfMinute(VARIANT* const result,
 }
 
 // InStrB and InStr(start, text, find, compare): all Variants. The start must
-// be a number of at least 1, compare 1 ignores case, and the answer is a
-// Long (the position in bytes for InStrB).
+// be a number of at least 1, and the answer is a Long (the byte position
+// for InStrB). InStr uses text comparison for mode 1 and modes above 2.
 VARIANT* WINAPI rtcInStr(VARIANT* const result, VARIANT* const start,
                          VARIANT* const text, VARIANT* const find,
                          VARIANT* const compare) {
