@@ -684,7 +684,18 @@ BSTR WINAPI rtcStrFromVar(VARIANT* const operand) {
         if (!text_of(&number, text)) {
             return nullptr;
         }
-        if (text.empty() || text[0] != L'-') {
+        const bool negative = text.starts_with(L'-');
+        const std::size_t first_digit = negative ? 1U : 0U;
+        if (text.size() > first_digit + 1 && text[first_digit] == L'0') {
+            wchar_t decimal_separator[8] = {};
+            if (GetLocaleInfoW(language_locale(), LOCALE_SDECIMAL,
+                               decimal_separator, 8) > 1 &&
+                text.find(decimal_separator, first_digit + 1) ==
+                    first_digit + 1) {
+                text.erase(first_digit, 1);
+            }
+        }
+        if (!negative) {
             text.insert(text.begin(), L' ');
         }
     }

@@ -31,6 +31,9 @@ Every export is called by at least one test (see
 - The call cases (`TC-0023` to `TC-0043`, `TC-NNNN-cases-<family>`) call the exports with the
   arguments in `tests/cases/<family>.cases` and compare the results with
   `.expected`, which holds the installed runtime's answers.
+- TC-0029 covers `Str` and `Str$` with Single and Currency Variants
+  holding 0.1. Both return `" .1"`, matching the
+  [recorded VB6 library probe][vb6-library-probe].
 - 22 unit test programs cover the families that need a running program, x87
   operands or registers, or compiled-code frames:
   - `TC-0002-helpers-memory`, `TC-0003-helpers-clock`, `-systemmisc`,
@@ -77,3 +80,5 @@ Every export is called by at least one test (see
   were when the loop started.
 - The error numbers of some conversions differ from Microsoft's (see the WFC
   planning notes for the distribution milestone).
+
+[vb6-library-probe]: https://github.com/Thewafflication/wfc/blob/fb74f34/evidence/reference/library-probe/vb6-reference.txt#L1008-L1038

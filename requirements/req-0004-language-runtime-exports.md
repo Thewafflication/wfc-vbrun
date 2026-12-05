@@ -10,6 +10,11 @@
 
 WFC shall reproduce the callable language services used for strings, characters, dates and times, numeric and financial functions, formatting, conversion, filesystem and settings access, interaction, locale, random numbers, and array-producing functions.
 
+For positive Single and Currency Variants between zero and one,
+`rtcStrFromVar` and `rtcVarStrFromVar` retain the leading sign space
+and omit the zero before the decimal separator. TC-0029 covers this
+format for both exports.
+
 The compatibility DLL shall export all 198 symbols below at the
 listed ordinals. Reference RVAs identify the inspected binary but are not
 required implementation addresses.
