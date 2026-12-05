@@ -1,66 +1,19 @@
 # wfc-vbrun roadmap
 
-**Planning update (2026-12-03):** The proposed
-[completion plan](COMPLETION-PLAN.md) controls the next milestones and
-increments. The older tracks and checklists below are historical context;
-verify their version and status claims against current evidence.
+VBRUN 0.8.0 targets `MSVBVM60.DLL` 6.0.98. The installed reference behind
+the evidence is x86 file version 6.00.9848. See the
+[completion plan](COMPLETION-PLAN.md) for milestones and the
+[M1 inventory](M1-EVIDENCE.md) for the export and ABI baseline.
 
+The DLL serves VB6 runtime entry points. Registration records the library
+identity under `Software\WFC\Libraries\vbrun`. The OCX class factory,
+control ProgID and Microsoft type library milestones apply to WFC's
+control libraries. Compiled project object creation and p-code remain
+deferred under REQ-0002.
 
-Library: **VBRUN compatibility library** (`msvbvm60.dll`), the WFC replacement for `MSVBVM60.DLL`.
-Current version **0.6.0**, targeting **MSVBVM60.DLL 6.0.98 (Visual Basic 6.0 SP6)**.
-
-The version stays `0.<target major>.<target minor>` until the library matches
-the Microsoft one functionally; then it takes the Microsoft version. A checked
-item is present, tested and passing in CI; an unchecked one is planned.
-
-## Tracks
-
-| Track | Goal |
-| --- | --- |
-| Microsoft compatibility | the exported entry points and the behaviour match the Microsoft component; measured in [COMPATIBILITY.md](COMPATIBILITY.md) |
-| Packaging | a WPM package of its own, registered with Windows |
-| Platforms | Windows x86, x64 and ARM64; Linux (x86, x64, ARM) through Winelib; WebAssembly |
-| Toolchain | built with WFC's own C++ compiler and C++ library |
-| WSP | the WSP baseline: requirements, style, hardening, traceability |
-
-## 0.6.x: where it is
-
-- [x] Version and target stamped into the DLL resource (0.6.0).
-- [x] `DllRegisterServer` and `DllUnregisterServer` (WFC ProgIDs and class ids;
-      the Microsoft ids on request).
-- [x] A C program tests the DLL (exports, version, registration round trip).
-- [x] Standalone build (tested locally on x64).
-- [x] CI on Windows x86, x64 and ARM64.
-- [x] WSP baseline as a submodule, WSP hardening flags in the build.
-- [ ] Screenshots and an example program in the README (done for the
-      controls; see below).
-
-## 0.7: the library creates its own controls
-
-- [ ] `DllGetClassObject` returns a class factory; the control is created
-      without the WFC evaluator.
-- [ ] The behaviour moves out of the evaluator (`include/wfc/vbrun/vbrun.inc`)
-      into the library.
-- [ ] A C test creates the control through COM and calls a few members.
-
-## 0.8: Microsoft ids verified
-
-- [ ] Every class id and ProgID checked against a machine with the Microsoft
-      component installed.
-- [ ] Registration over the Microsoft ids restores what was there (tested for
-      `vbrun` against the real component).
-- [ ] A program built against the Microsoft type library loads this library.
-
-## 0.9: behaviour parity
-
-- [ ] Every member of [COMPATIBILITY.md](COMPATIBILITY.md) marked *done* or
-      *not applicable*, each with a test.
-- [ ] Differences from the Microsoft behaviour documented.
-
-## 1.0: Microsoft parity
-
-- [ ] Version takes the Microsoft version number.
-- [ ] Signed release, WPM package and release notes.
+The next runtime work expands differential call cases, closes verified
+conversion and error differences, and extends the native x86 VB6 corpus.
+See the [compatibility record](COMPATIBILITY.md) for current limits.
 
 ## Platform track
 

@@ -8,8 +8,7 @@
 
 The repository reports all 635 named exports implemented and each called by a
 test. Reference call cases exist, but export coverage does not establish
-behavior parity. The older roadmap version label is historical.
-The p-code and object engines remain outside the WFC 1.0 profile.
+behavior parity. The p-code and object engines remain outside the WFC 1.0 profile.
 
 This plan defines proposed work, not a claim that compatibility has been
 measured. Scope changes and variances require the relevant owner decision.
@@ -23,15 +22,16 @@ change with requirements, tests and evidence updated together.
 
 ### M1: Surface and baseline
 
-- [ ] **M1.1** Record the reference DLL identity, export names, ordinals,
+- [x] **M1.1** Record the reference DLL identity, export names, ordinals,
   calling conventions and supported architectures.
-- [ ] **M1.2** Map each export family to requirements, existing cases and
+- [x] **M1.2** Map each export family to requirements, existing cases and
   missing behavior; resolve stale version and control-factory claims.
-- [ ] **M1.3** Publish the matrix with explicit verified, partial, unknown and
+- [x] **M1.3** Publish the matrix with explicit verified, partial, unknown and
   deferred states.
 
-**Progress:** See the [M1 evidence inventory](M1-EVIDENCE.md). The remaining
-unchecked work and scope decisions are open.
+**Exit recorded 2026-12-04.** The [M1 evidence inventory](M1-EVIDENCE.md)
+records the installed DLL identity, export map, ABI boundaries and evidence
+by family. Behavior gaps and scope decisions continue in M2 through M5.
 
 **Exit:** All increments have linked evidence or an explicitly approved
 variance; the milestone status and remaining work are recorded.
