@@ -25,3 +25,12 @@ jobs:
       library: vbrun
       dry_run: ${{ inputs.dry_run == true }}
     secrets: inherit
+
+  publish:
+    needs: release
+    if: ${{ !inputs.dry_run && startsWith(github.ref, 'refs/tags/') }}
+    permissions:
+      contents: write
+    uses: Thewafflication/wfc/.github/workflows/library-publish.yml@master
+    with:
+      library: vbrun

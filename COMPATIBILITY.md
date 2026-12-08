@@ -1,6 +1,6 @@
 # wfc-vbrun: compatibility with MSVBVM60.DLL
 
-Target: **MSVBVM60.DLL 6.0.98 (Visual Basic 6.0 SP6)**. Library version: **0.8.1**.
+Target: **MSVBVM60.DLL 6.0.98 (Visual Basic 6.0 SP6)**. Library version: **0.8.2**.
 
 `msvbvm60.dll` exports the helper functions of the Visual Basic 6.0 runtime
 (`MSVBVM60.DLL`) under their original names. The list of what the reference
