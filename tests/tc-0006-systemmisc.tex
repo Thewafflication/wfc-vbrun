@@ -47,7 +47,8 @@
 
 \def\TCInputData{%
   The arguments of the experiment \texttt{cmdLine} and the comparison modes
-  of \texttt{StrComp}.}
+  of \texttt{StrComp}. Object cases include an unknown Variant, a dispatch
+  pointer by reference, a missing dispatch pointer, and a scalar reference.}
 \def\TCInitialState{%
   No state from earlier runs is needed; the test makes what it needs.}
 
@@ -57,6 +58,8 @@
       \texttt{vbrun\_\allowbreak{}system\_\allowbreak{}misc\_\allowbreak{}tests}.
     \item Call the exports with the measured arguments.
     \item Compare each result and error with the measured value.
+    \item Verify runtime object extraction accepts a dispatch reference
+      to Nothing and reports 424 for invalid references.
     \item CTest records the exit code and, on failure, the program's output
       (\texttt{--output-on-failure}).
   \end{enumerate}}

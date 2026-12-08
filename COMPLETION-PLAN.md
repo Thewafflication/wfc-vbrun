@@ -65,10 +65,13 @@ variance; the milestone status and remaining work are recorded.
 
 ### M3: Compiled-program compatibility
 
-- [ ] **M3.1** Inventory legacy x86 binaries and expected outputs, and add
-  representative compiled program fixtures.
+- [x] **M3.1** Identify the eight existing compiled program fixtures, verify
+  their architectures and runtime import, and inventory their expected
+  outputs. See the [legacy corpus](tests/legacy/README.md).
 - [ ] **M3.2** Exercise object lifecycle and native error paths within the
-  existing supported scope.
+  existing supported scope. TC-0006 now covers invalid COM object
+  Variant references. The compiled Collection and error-handler
+  cases run in TC-0046 on the x86 CI lane.
 - [ ] **M3.3** Document App, Screen, error handler and object limitations with
   reproducible results.
 

@@ -734,33 +734,33 @@ VARIANT* WINAPI __vbaVerifyVarObj(VARIANT* const value) {
     return value;
 }
 
-// The object inside a Variant (an IDispatch; a by-reference Variant is
-// followed). Anything else is error 424.
+// Borrow an IDispatch from a Variant or a reference to a dispatch pointer.
 IUnknown* WINAPI __vbaObjVar(VARIANT* const value) {
-    if (value == nullptr) {
-        static_cast<void>(vbrun::raise(424));
-        return nullptr;
+    if (value != nullptr) {
+        if (value->vt == VT_DISPATCH) {
+            return value->pdispVal;
+        }
+        if (value->vt == (VT_DISPATCH | VT_BYREF) &&
+            value->ppdispVal != nullptr) {
+            return *value->ppdispVal;
+        }
     }
-    unsigned vt = value->vt;
-    IUnknown* object = value->punkVal;
-    if ((vt & VT_BYREF) != 0) {
-        object = *value->ppunkVal;
-        vt &= ~static_cast<unsigned>(VT_BYREF);
-    }
-    if (vt != VT_DISPATCH) {
-        static_cast<void>(vbrun::raise(424));
-        return nullptr;
-    }
-    return object;
+    static_cast<void>(vbrun::raise(424));
+    return nullptr;
 }
 
 // The IUnknown or IDispatch inside a Variant.
 IUnknown* WINAPI __vbaUnkVar(VARIANT* const value) {
-    if (value->vt != VT_DISPATCH && value->vt != VT_UNKNOWN) {
-        static_cast<void>(vbrun::raise(424));
-        return nullptr;
+    if (value != nullptr) {
+        if (value->vt == VT_UNKNOWN) {
+            return value->punkVal;
+        }
+        if (value->vt == VT_DISPATCH) {
+            return value->pdispVal;
+        }
     }
-    return value->punkVal;
+    static_cast<void>(vbrun::raise(424));
+    return nullptr;
 }
 
 // For ... Next: -1 while the loop goes on (the counter has not passed the

@@ -491,10 +491,30 @@ int main() {
         if (again != nullptr) {
             again->Release();
         }
+        expect(__vbaUnkVar(&holder) == stream,
+               "an unknown Variant borrows its object");
         holder.vt = VT_I4;
         expect(__vbaCastObjVar(&holder, &IID_IUnknown) == nullptr &&
                    vbrun::last_error() == 424,
                "cast variant not object");
+        vbrun::clear_error();
+        IDispatch* nothing = nullptr;
+        holder.vt = VT_DISPATCH | VT_BYREF;
+        holder.ppdispVal = &nothing;
+        expect(__vbaObjVar(&holder) == nullptr && vbrun::last_error() == 0,
+               "a reference to Nothing is a valid dispatch Variant");
+        holder.ppdispVal = nullptr;
+        expect(__vbaObjVar(&holder) == nullptr && vbrun::last_error() == 424,
+               "a missing dispatch reference raises 424");
+        vbrun::clear_error();
+        SHORT scalar = 7;
+        holder.vt = VT_I2 | VT_BYREF;
+        holder.piVal = &scalar;
+        expect(__vbaObjVar(&holder) == nullptr && vbrun::last_error() == 424,
+               "a scalar by reference is rejected before dereferencing");
+        vbrun::clear_error();
+        expect(__vbaUnkVar(nullptr) == nullptr && vbrun::last_error() == 424,
+               "a missing unknown Variant raises 424");
         vbrun::clear_error();
         expect(__vbaHresultCheck(S_OK) == S_OK && vbrun::last_error() == 0,
                "hresult ok");

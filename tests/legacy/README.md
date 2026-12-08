@@ -6,16 +6,21 @@ program with the library's `msvbvm60.dll` beside it and compares its
 `output.txt` with `expected.txt` (`tests/Test-LegacyCorpus.ps1`); x86 builds
 only.
 
-| Folder | What it uses |
-| --- | --- |
-| `01-strings` | The string functions and statements |
-| `02-numbers` | Integer, floating-point and Currency arithmetic, conversions, math |
-| `03-arrays` | Fixed and dynamic arrays, Variants, records, `Erase` |
-| `04-errors` | `On Error`, `Resume`, `Err`, `Erl`, `GoSub`, `Static`, loops |
-| `05-files` | Sequential, binary and random files, `Name`, `Dir`, `Kill` |
-| `06-dates` | Dates built, added, compared and formatted |
-| `07-collection` | `New Collection`, keys, `For Each`, late binding |
-| `08-declare` | `Declare`d procedures, records by reference, missing entries |
+| Folder | Binary | Expected lines | What it uses |
+| --- | --- | ---: | --- |
+| `01-strings` | `Strings.exe` | 15 | String functions and statements |
+| `02-numbers` | `Numbers.exe` | 14 | Arithmetic, conversions, math |
+| `03-arrays` | `Arrays.exe` | 10 | Arrays, Variants, records, `Erase` |
+| `04-errors` | `Errors.exe` | 12 | `On Error`, `Resume`, `Err`, `Erl`, `GoSub`, `Static`, loops |
+| `05-files` | `Files.exe` | 13 | Sequential, binary and random files, `Name`, `Dir`, `Kill` |
+| `06-dates` | `Dates.exe` | 11 | Date arithmetic, formatting, and comparisons |
+| `07-collection` | `Collect.exe` | 6 | `New Collection`, keys, `For Each`, late binding |
+| `08-declare` | `Declares.exe` | 6 | `Declare`d procedures, records by reference, missing entries |
+
+`dumpbin /headers /dependents` identifies each tracked executable as a
+PE for x86 with a direct import of `MSVBVM60.DLL`. The Windows x86 CI job
+runs the binaries. The x64 commit gate can inspect the files and runs
+the separate object and error helper tests.
 
 The programs start with Sub Main, write `output.txt` in the current folder and
 use no forms, classes of their own, or `App`/`Screen` (the object engine is not
