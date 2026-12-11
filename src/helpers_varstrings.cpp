@@ -63,12 +63,14 @@ VARIANT* give_short(VARIANT* const result, const SHORT number) {
     return result;
 }
 
+HRESULT text_variant(const VARIANT* operand, VARIANT& converted) {
+    return VariantChangeTypeEx(&converted, const_cast<VARIANT*>(operand),
+                               language_locale(), VARIANT_ALPHABOOL, VT_BSTR);
+}
+
 bool text_of(const VARIANT* const operand, std::wstring& text) {
-    VARIANT converted;
-    VariantInit(&converted);
-    const HRESULT status =
-        VariantChangeTypeEx(&converted, const_cast<VARIANT*>(operand),
-                            language_locale(), VARIANT_ALPHABOOL, VT_BSTR);
+    VARIANT converted{};
+    const HRESULT status = text_variant(operand, converted);
     if (FAILED(status)) {
         static_cast<void>(vbrun::raise_hresult(status));
         return false;
@@ -301,6 +303,27 @@ VARIANT* search(VARIANT* const result, const VARIANT* const start,
         !whole_of(compare, mode)) {
         return result;
     }
+    if (bytes) {
+        VARIANT source{};
+        VARIANT target{};
+        const HRESULT converted_source = text_variant(text, source);
+        if (FAILED(converted_source)) {
+            static_cast<void>(vbrun::raise_hresult(converted_source));
+            return result;
+        }
+        const HRESULT converted_target = text_variant(find, target);
+        const LONG position = SUCCEEDED(converted_target)
+                                  ? vbrun::find_in_bstr_bytes(
+                                        target.bstrVal, source.bstrVal, first)
+                                  : 0;
+        VariantClear(&target);
+        VariantClear(&source);
+        if (FAILED(converted_target)) {
+            static_cast<void>(vbrun::raise_hresult(converted_target));
+            return result;
+        }
+        return give_long(result, position);
+    }
     std::wstring haystack;
     std::wstring needle;
     if (!text_of(text, haystack) || !text_of(find, needle)) {
@@ -311,20 +334,6 @@ VARIANT* search(VARIANT* const result, const VARIANT* const start,
     }
     if (needle.empty()) {
         return give_long(result, first);
-    }
-    if (bytes) {
-        // InStrB looks for the bytes themselves (case is never ignored).
-        const std::string where(reinterpret_cast<const char*>(haystack.data()),
-                                haystack.size() * 2U);
-        const std::string what(reinterpret_cast<const char*>(needle.data()),
-                               needle.size() * 2U);
-        if (static_cast<std::size_t>(first - 1) > where.size()) {
-            return give_long(result, 0);
-        }
-        const std::size_t at =
-            where.find(what, static_cast<std::size_t>(first - 1));
-        return give_long(
-            result, at == std::string::npos ? 0 : static_cast<LONG>(at + 1U));
     }
     if (mode == 1 || mode >= 3) {
         for (wchar_t& unit : haystack) {

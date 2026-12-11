@@ -42,6 +42,12 @@ Every export is called by at least one test (see
   case-sensitive and case-insensitive `InStr` matches using modes 0, 1,
   3 and 1033 from the [argument probe][vb6-argument-probe] and
   [statement probe][vb6-statement-probe].
+- TC-0006 covers `rtcInStr` (the Variant `InStrB` export) with odd-length
+  BSTRs. An in-process VB6 probe of MSVBVM60.DLL 6.00.9848 used
+  `ChrB$(65) & ChrB$(66) & ChrB$(67)` and searched for `ChrB$(67)`.
+  Starting at 1 or 3 returned byte 3, starting at 4 returned 0, and
+  an empty needle at start 4 also returned 0. A search through an
+  embedded zero byte still returned the final byte's index.
 - 22 unit test programs cover the families that need a running program, x87
   operands or registers, or compiled-code frames:
   - `TC-0002-helpers-memory`, `TC-0003-helpers-clock`, `-systemmisc`,

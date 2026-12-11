@@ -1,6 +1,6 @@
 # wfc-vbrun: compatibility completion plan
 
-**Status:** Proposed; baseline 2026-12-03. **Version:** 0.8.0.
+**Status:** Proposed; baseline 2026-12-03. **Version:** 0.8.3.
 
 **Reference target:** MSVBVM60.DLL 6.0.98.
 
@@ -40,6 +40,7 @@ variance; the milestone status and remaining work are recorded.
 
 - [x] **M2.1** [TC-0025][m2-convert] adds radix and rounding boundaries.
   [TC-0029][m2-varstrings] adds fractional `Str` and `InStr` compare modes.
+  TC-0006 verifies byte-position searches in odd-length strings.
 - [x] **M2.2** [TC-0017][m2-frames] checks conversion errors 6, 13 and 94,
   caller ownership on failure and success, and exception delivery to a
   compiled MSVC x86 frame. [TC-0046][m2-legacy] exercises VB6 `On Error`,

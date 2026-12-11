@@ -65,6 +65,8 @@ VARIANT* WINAPI __vbaInStrVar(VARIANT* result, LONG mode, VARIANT* needle,
                               VARIANT* haystack, LONG start);
 VARIANT* WINAPI __vbaInStrVarB(VARIANT* result, LONG mode, VARIANT* needle,
                                VARIANT* haystack, LONG start);
+VARIANT* WINAPI rtcInStr(VARIANT* result, VARIANT* start, VARIANT* haystack,
+                         VARIANT* needle, VARIANT* mode);
 VARIANT* WINAPI __vbaVarLikeVar(VARIANT* result, const VARIANT* pattern,
                                 const VARIANT* text);
 VARIANT* WINAPI __vbaVarTextLikeVar(VARIANT* result, const VARIANT* pattern,
@@ -571,6 +573,39 @@ int main() {
         VARIANT three = text_variant(L"34");
         __vbaInStrVar(&out, 0, &three, &num, 1);
         expect(out.vt == VT_I4 && out.lVal == 3, "instr variant number");
+    }
+    {
+        VARIANT hay;
+        VariantInit(&hay);
+        hay.vt = VT_BSTR;
+        hay.bstrVal = SysAllocStringByteLen("ABC", 3);
+        VARIANT needle;
+        VariantInit(&needle);
+        needle.vt = VT_BSTR;
+        needle.bstrVal = SysAllocStringByteLen("C", 1);
+        VARIANT result;
+        VariantInit(&result);
+        VARIANT start = number_variant(1);
+        VARIANT mode = number_variant(0);
+        rtcInStr(&result, &start, &hay, &needle, &mode);
+        expect(result.vt == VT_I4 && result.lVal == 3,
+               "rtcInStr searches the last byte of an odd BSTR");
+        start.lVal = 3;
+        rtcInStr(&result, &start, &hay, &needle, &mode);
+        expect(result.vt == VT_I4 && result.lVal == 3,
+               "rtcInStr accepts the last byte as Start");
+        start.lVal = 4;
+        rtcInStr(&result, &start, &hay, &needle, &mode);
+        expect(result.vt == VT_I4 && result.lVal == 0,
+               "rtcInStr stops past the last byte");
+        VARIANT empty_needle = text_variant(L"");
+        rtcInStr(&result, &start, &hay, &empty_needle, &mode);
+        expect(result.vt == VT_I4 && result.lVal == 0,
+               "rtcInStr with an empty needle stops past the last byte");
+        VariantClear(&empty_needle);
+        VariantClear(&needle);
+        VariantClear(&hay);
+        VariantClear(&result);
     }
     expect(compare(text_variant(L"abc"), text_variant(L"ABC"), 0) == "I2:1",
            "binary");

@@ -21,6 +21,10 @@ For `InStr` on Variants (`rtcInStrChar`), comparison mode 0 matches
 case, and modes 1 and 3 ignore case. TC-0029 also checks an ASCII
 case-insensitive match with mode 1033.
 
+For `InStrB` on Variants (`rtcInStr`), the search includes every byte
+of a BSTR. A search starting past the last byte returns 0, even for an
+empty needle. TC-0006 checks odd byte counts and the boundary positions.
+
 The compatibility DLL shall export all 198 symbols below at the
 listed ordinals. Reference RVAs identify the inspected binary but are not
 required implementation addresses.

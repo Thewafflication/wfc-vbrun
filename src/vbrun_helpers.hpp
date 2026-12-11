@@ -16,6 +16,7 @@
 #include <oleauto.h>
 
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace vbrun {
@@ -25,6 +26,28 @@ namespace vbrun {
 // HRESULT a helper hands back for the error; while a compiled program runs
 // on x86 it does not return, the error goes to the program's handler.
 HRESULT raise(int vb_error);
+
+// InStrB counts bytes, including an odd final byte of a BSTR.
+inline LONG find_in_bstr_bytes(BSTR needle, BSTR haystack, LONG start) {
+    const UINT count = SysStringByteLen(haystack);
+    if (count == 0 || (start >= 1 && static_cast<UINT>(start) > count)) {
+        return 0;
+    }
+    const UINT target_count = SysStringByteLen(needle);
+    if (target_count == 0) {
+        return start;
+    }
+    if (start < 1) {
+        static_cast<void>(raise(5));
+        return 0;
+    }
+    const std::string_view source(reinterpret_cast<const char*>(haystack),
+                                  count);
+    const std::string_view target(reinterpret_cast<const char*>(needle),
+                                  target_count);
+    const auto position = source.find(target, static_cast<UINT>(start - 1));
+    return position == source.npos ? 0 : static_cast<LONG>(position + 1);
+}
 
 // The error is remembered (its details cleared) but not signalled: for the
 // helpers that only set the number (Err.Number = n) or add details first.

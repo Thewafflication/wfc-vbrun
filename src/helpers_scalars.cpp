@@ -343,38 +343,6 @@ LONG find_in_text(const LONG mode, const BSTR needle, const BSTR haystack,
     return 0;
 }
 
-// InStrB: the same on the bytes.
-LONG find_in_bytes(const BSTR needle, const BSTR haystack, const LONG start) {
-    const UINT haystack_size =
-        haystack == nullptr ? 0U : SysStringByteLen(haystack);
-    const UINT needle_size = needle == nullptr ? 0U : SysStringByteLen(needle);
-    if (haystack_size == 0U) {
-        return 0;
-    }
-    if (start >= 1 && static_cast<UINT>(start) > haystack_size) {
-        return 0;
-    }
-    if (needle_size == 0U) {
-        return start;
-    }
-    if (start < 1) {
-        static_cast<void>(vbrun::raise(5));
-        return 0;
-    }
-    if (needle_size > haystack_size) {
-        return 0;
-    }
-    const auto* const bytes = reinterpret_cast<const unsigned char*>(haystack);
-    const auto* const wanted = reinterpret_cast<const unsigned char*>(needle);
-    for (UINT at = static_cast<UINT>(start) - 1U;
-         at + needle_size <= haystack_size; ++at) {
-        if (std::memcmp(bytes + at, wanted, needle_size) == 0) {
-            return static_cast<LONG>(at) + 1;
-        }
-    }
-    return 0;
-}
-
 // The days from 1970-01-01 of a date of the proleptic Gregorian calendar.
 std::int64_t days_from_civil(std::int64_t year, const int month,
                              const int day) {
@@ -2790,7 +2758,7 @@ LONG WINAPI __vbaInStr(const LONG mode, const BSTR needle, const BSTR haystack,
 LONG WINAPI __vbaInStrB(const LONG mode, const BSTR needle, const BSTR haystack,
                         const LONG start) {
     static_cast<void>(mode);
-    return find_in_bytes(needle, haystack, start);
+    return vbrun::find_in_bstr_bytes(needle, haystack, start);
 }
 
 // Format(expression, format, first day of week, first week of year).

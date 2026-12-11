@@ -3,15 +3,16 @@
 
 ## Current compatibility status
 
-Version 0.8.2. The repository reports all 635 named exports implemented and
+Version 0.8.3. The repository reports all 635 named exports implemented and
 each called by a test. Reference call cases exist, but export coverage does
 not establish behavior parity. The older roadmap version label is historical.
 The p-code and object engines remain outside the WFC 1.0
 profile.
 
-Version 0.8.2 validates COM object Variant references before querying the
-object interface. The native fixture inventory records the compiled
-programs used to verify the supported runtime paths.
+`InStrB` searches the full byte length of Variant strings, including a
+final odd byte. COM object Variant references are validated before querying
+the interface. The native fixture inventory records the compiled programs
+used to verify the supported runtime paths.
 
 See the [completion plan](COMPLETION-PLAN.md) for milestones, increments,
 evidence and exit criteria; the [M1 evidence inventory](M1-EVIDENCE.md)
